@@ -1,13 +1,292 @@
 # Taisa Properties Project Progress
 
-## Phase 1 — Foundation
+Last updated: 2026-11-08  
+Maintained by agents and Ryan.
 
-### Feature 1: Initial Next.js project setup
+This file records verified project work, decisions, approvals, open items, and the next recommended steps.
 
-- **Files created:** Next.js App Router scaffold files, `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `PROJECT_PROGRESS.md`
-- **Files modified:** `package.json`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `README.md`
-- **Dependencies introduced:** Next.js, React, React DOM, TypeScript, Tailwind CSS, ESLint, and their generated type/configuration packages
-- **Database changes:** None
-- **Tests performed:** Dependency installation completed; `npm run lint` passed; `npm run build` passed; development server returned HTTP 200 and served content containing `Taisa Properties`; responsive starter styling simplified and network-dependent Google Fonts removed
-- **Outstanding issues:** None for this foundation feature
-- **Approval status:** Awaiting user testing and explicit approval
+## Snapshot
+
+| Area | Current state |
+|---|---|
+| Branch | `docs/cr-04-progress-log` during CR-04 Stage 1 |
+| Approved baseline | `main` and `chore/foundation-hardening` were both at `6240085` before CR-04 |
+| Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
+| Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
+| Node and npm | Node `v26.13.0`, npm `11.20.0` |
+| Routes | `/` and `/_not-found` from the CR-04 Stage 1 build gate |
+| Automated tests | 1 Playwright homepage test; it checks the heading and temporary landing-page copy |
+| Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
+| Database | None |
+| Authentication | None |
+| CI | None |
+| Deployment | None |
+| Product state | styled landing page only; no product features |
+
+## Status words and completion rule
+
+| Status | Meaning |
+|---|---|
+| Planned | Not started |
+| In progress | Being built |
+| Implemented | Code or document exists |
+| Verified | Automated checks passed (the check and date are stated) |
+| Approved | Ryan tested it and replied `APPROVED` |
+
+A feature is complete only when it is Approved. From CR-04 onward, a branch is merged into `main` only after Ryan replies `APPROVED`; the approval is recorded on the branch before the fast-forward.
+
+## Approval ledger
+
+| Item | Status | Approval |
+|---|---|---|
+| Phase 1, Feature 1: Project foundation | Verified | Human approval not recorded in this log |
+| CR-01: Git baseline | Verified | Human approval not recorded in this log |
+| CR-02: Next.js configuration cleanup | Verified | Human approval not recorded in this log |
+| Foundation hardening: typecheck and validation scripts | Verified | Human approval not recorded in this log |
+| Foundation hardening: Playwright test and dependency override | Verified | Human approval not recorded in this log |
+| CR-03: Repository hygiene and baseline merge | Approved | Approved by Ryan, 2026-11-08, after four reviewer checks matched (branch graph, diff showing only `.gitignore`, empty-folder check, dev server landing page) |
+| CR-04: Progress log rewrite and change-request archive | Pending | Awaiting Ryan's review (Stage 2 records the outcome) |
+
+Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
+
+## Change log
+
+### Phase 1, Feature 1: Project foundation
+- Phase / feature: Phase 1, Feature 1
+- Status: Verified
+- What was implemented: Starter Next.js App Router application with TypeScript, Tailwind CSS, shared layout, global styles, favicon, README, and temporary landing page.
+- Files created: `.gitignore`, `AGENTS.md`, `PROJECT_PROGRESS.md`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package-lock.json`, `package.json`, `src/app/favicon.ico`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `tsconfig.json`.
+- Files modified: none in the baseline commit.
+- Files deleted: none.
+- Dependencies added: Next.js, React, React DOM, TypeScript, Tailwind CSS, Tailwind Turbopack loader, ESLint, Next ESLint config, and type packages.
+- Database changes: none.
+- Tests performed: lint and build were run by the foundation work; the original progress entry also reports a development-server HTTP 200 check.
+- Known issues: approval was not recorded in the ledger.
+- Approval: Human approval not recorded in this log.
+- Recommended next: Establish project structure and design foundations.
+- Commits: `3582f15` on 2026-11-07, `chore: baseline Next.js foundation (pre-audit)`.
+
+### CR-01: Git baseline
+- Phase / feature: CR-01
+- Status: Verified
+- What was implemented: Git repository, baseline commit, `main`, and `chore/foundation-hardening`; stray development-server logs were removed.
+- Files created: Git metadata, not repository files.
+- Files modified: none.
+- Files deleted: `step0-dev.stdout.log` and `step0-dev.stderr.log`.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: Git hygiene and exact 13-file staging checks were run by CR-01; history corrections produced no extra project commits.
+- Known issues: approval was not recorded in the ledger.
+- Approval: Human approval not recorded in this log.
+- Recommended next: CR-02.
+- Commits: baseline commit `3582f15`; no separate correction commit.
+
+### CR-02: Next.js configuration cleanup
+- Phase / feature: CR-02
+- Status: Verified
+- What was implemented: Removed `cacheComponents` and `partialPrefetching` from `next.config.ts`.
+- Files created: none.
+- Files modified: `next.config.ts`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: The temporary `cookies()` dynamic-route proof was run by the previous session and built as dynamic; lint, build, and the owner dev-server smoke test passed. The temporary route no longer exists, as reported by the previous session.
+- Known issues: approval was not recorded in the ledger.
+- Approval: Human approval not recorded in this log.
+- Recommended next: Add reliable typecheck and validation scripts.
+- Commits: `3a1fe49` on 2026-11-08, `chore(config): disable cacheComponents and partialPrefetching until needed`.
+
+### Foundation hardening: typecheck and validation scripts
+- Phase / feature: Foundation hardening
+- Status: Verified
+- What was implemented: Added `typecheck` as `next typegen && tsc --noEmit`; added `check` as lint, typecheck, and build.
+- Files created: none.
+- Files modified: `package.json`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm run check` passed in later CR-03 gates on 2026-11-08.
+- Known issues: approval was not recorded in the ledger.
+- Approval: Human approval not recorded in this log.
+- Recommended next: Add a small end-to-end homepage test.
+- Commits: `5871eb6` on 2026-11-08, `chore: add generated typecheck and validation scripts`.
+
+### Foundation hardening: Playwright homepage test and dependency override
+- Phase / feature: Foundation hardening
+- Status: Verified
+- What was implemented: Added Playwright configuration and one homepage test checking the `Taisa Properties` heading, `Land sales made simple`, and the temporary landing-page description. Added a temporary `minimatch` override under `@typescript-eslint/typescript-estree`.
+- Files created: `playwright.config.ts`, `tests/homepage.spec.ts`.
+- Files modified: `.gitignore`, `package.json`, `package-lock.json`.
+- Files deleted: none.
+- Dependencies added: `@playwright/test`.
+- Database changes: none.
+- Tests performed: The previous session reported the audit remediation; CR-03 gates ran `npm audit` with 0 vulnerabilities, `npm run check`, and Playwright on 2026-11-08.
+- Known issues: The override should be revisited when `typescript-eslint` ships a compatible patched release.
+- Approval: Human approval not recorded in this log.
+- Recommended next: Repository hygiene and baseline merge.
+- Commits: `3e9ab25` on 2026-11-08, `test: add homepage coverage and secure dev dependencies`.
+
+### CR-03: Repository hygiene and baseline merge
+- Phase / feature: CR-03
+- Status: Approved
+- What was implemented: Two-stage audit and execution; added four ignore patterns, removed an empty untracked temporary route folder, and fast-forwarded `main` so it matched `chore/foundation-hardening`.
+- Files created: none.
+- Files modified: `.gitignore`.
+- Files deleted: empty `src/app/tmp-dynamic-check` directory; it was never tracked.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: CR-03 gates ran audit, `npm ls`, `npm run check`, and Playwright on both branches. Ryan's four confirmation checks matched.
+- Known issues: Agent checkpoint refs were deliberately kept because the environment creates them and deleting them is not durable; view branch history with `git log --branches`.
+- Approval: Approved by Ryan, 2026-11-08, after four reviewer checks matched (branch graph, diff showing only `.gitignore`, empty-folder check, dev server landing page).
+- Recommended next: CR-04 documentation rewrite.
+- Commits: `6240085` on 2026-11-08, `chore: ignore Playwright reports and log files`; `main` was fast-forwarded to it.
+
+### CR-04: Progress log rewrite and change-request archive
+- Phase / feature: CR-04
+- Status: Implemented and Verified after Stage 1; approval is pending.
+- What was implemented: This progress log was rewritten and the CR-03 and CR-04 briefs were archived under `docs/change-requests/`.
+- Files created: `docs/change-requests/CR-03.md`, `docs/change-requests/CR-04.md`.
+- Files modified: `PROJECT_PROGRESS.md`.
+- Files deleted: root copies of `CR-03.md` and `CR-04.md` were moved into the archive.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: CR-04 Stage 1 verification includes documentation checks plus `npm run check` and Playwright on 2026-11-08.
+- Known issues: CR-04 approval is pending; `main` has not been changed.
+- Approval: Awaiting Ryan's review (Stage 2 records the outcome).
+- Recommended next: Review this file, then approve or request modifications.
+- Commits: `dfa51df` archives the briefs; the progress-log commit is created during this Stage 1 run.
+
+## Dependencies
+
+| Package | Version | Purpose | Added by | Notes |
+|---|---|---|---|---|
+| `next` | `16.4.5` | Next.js application framework | `3582f15` | Direct dependency |
+| `react` | `19.3.0` | React runtime | `3582f15` | Direct dependency |
+| `react-dom` | `19.3.0` | React DOM runtime | `3582f15` | Direct dependency |
+| `@playwright/test` | `^1.65.0` | Browser end-to-end testing | `3e9ab25` | Dev dependency |
+| `@tailwindcss/turbopack` | `^4` | Tailwind CSS Turbopack loader | `3582f15` | Installed `4.3.4` |
+| `@types/node` | `^20` | Node.js type definitions | `3582f15` | Major 20 while runtime Node is major 26 |
+| `@types/react` | `^19` | React type definitions | `3582f15` | Dev dependency |
+| `@types/react-dom` | `^19` | React DOM type definitions | `3582f15` | Dev dependency |
+| `eslint` | `^9` | JavaScript and TypeScript linting | `3582f15` | Dev dependency |
+| `eslint-config-next` | `16.4.5` | Next.js ESLint rules | `3582f15` | Dev dependency |
+| `tailwindcss` | `^4` | Utility-first CSS framework | `3582f15` | Installed `4.3.4` |
+| `typescript` | `^5` | TypeScript compiler | `3582f15` | Installed `5.9.3` |
+
+Override:
+
+```json
+{
+  "@typescript-eslint/typescript-estree": {
+    "minimatch": "^11.0.5"
+  }
+}
+```
+
+Reason: temporary security workaround; revisit when `typescript-eslint` ships a compatible patched release.
+
+## Decisions
+
+| ID | Decision | Reason | Revisit when |
+|---|---|---|---|
+| D-01 | Next.js App Router, TypeScript, Tailwind CSS v4, and `src/` layout | Verified in project files and dependencies | If the architecture changes |
+| D-02 | `cacheComponents` and `partialPrefetching` are disabled | Commit message says they are disabled until needed | When data-fetching pages are introduced |
+| D-03 | `main` is the approved baseline; use `feat/`, `chore/`, and `docs/` branches with `--ff-only` merges | Established by CR-03 and CR-04 workflow | If the workflow is explicitly changed |
+| D-04 | Use `npm.cmd`, `git --no-pager`, and explicit native-command exit checks on Windows | Repository briefs require these conventions | If the supported environment changes |
+| D-05 | `npm run check` is the standard lint, typecheck, and build gate; Playwright runs with `npm run test:e2e` | Verified in `package.json` | If scripts are changed |
+| D-06 | Keep the `minimatch` override temporarily | It resolved the audit finding without a forced downgrade | When a compatible patched release is available |
+| D-07 | Keep `refs/agents/<session-id>/checkpoints/turn/*` refs | The environment recreates them; deletion is not durable and they may be undo points (unconfirmed) | If the agent environment changes |
+| D-08 | Merge feature branches into `main` only after Ryan replies `APPROVED` | CR-04 establishes this approval gate | If Ryan changes the workflow |
+| D-09 | Use Playwright for end-to-end tests; the first test covers the homepage | Verified in `playwright.config.ts` and `tests/homepage.spec.ts` | When test needs expand |
+
+## Open items
+
+| ID | Item | Impact | Proposed handling | When |
+|---|---|---|---|---|
+| OI-01 | No CI | Checks are manual | Add lint, typecheck, build, and Playwright with `npm ci` on a clean runner | After Node policy |
+| OI-02 | Non-standard Tailwind wiring | It works but differs from the documented PostCSS route | Decide separately whether to migrate | Separate change request |
+| OI-03 | `@types/node` major 20 vs Node major 26 | Types and runtime policy are not aligned | Decide supported Node version, then align types and CI | Before CI |
+| OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release | Dependency maintenance |
+| OI-05 | Agent checkpoint refs | Extra refs appear in Git tooling | Keep them; inspect with `git log --branches` | Ongoing |
+| OI-06 | Design placeholders | Dark colors, Arial, placeholder metadata and temporary copy remain | Define design foundations | Phase 1 |
+| OI-07 | Specification and agent rules are not in the repository | Future sessions lack the full project protocol | Store specification under `docs/` and add project rules to `AGENTS.md` | CR-05 |
+| OI-08 | `README.md` is starter documentation | It does not describe the current workflow fully | Update in a separate approved change | Documentation work |
+
+## Roadmap status
+
+| Phase | Items | Status |
+|---|---|---|
+| Phase 1, Foundation | Initialise Next.js; confirm app runs | Verified |
+| Phase 1, Foundation | Basic project structure; styling and design foundations | Planned |
+| Phase 1, Foundation | Git | Approved via CR-03 |
+| Phase 1, Foundation | Documentation | Implemented and Verified after CR-04 Stage 1; approval pending |
+| Phase 2, Public website foundation | Navigation, homepage structure, responsive layout, listing card, browse page, listing details | Planned |
+| Phase 3, Database and authentication | Backend, auth, migrations, listing tables, website connection, admin controls | Planned |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
+| Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
+| Phase 6, Customer enquiries and CRM | Enquiries, profiles, pipeline, notes, visits, WhatsApp | Planned |
+| Phase 7, LandGuide chatbot | Widget, guided search, matching, enquiry capture, escalation | Planned |
+| Phase 8, Analytics | Events, listing/enquiry tracking, dashboard, charts, conversion reporting | Planned |
+| Phase 9, Production readiness | Mobile, PWA where appropriate, SEO, security, performance, deployment, backups | Planned |
+
+Phases 2 onward use clearly labelled seed data until the database exists. Seed data must never be presented as real inventory.
+
+## Standing project rules
+
+- Keep the website, chatbot, CRM, analytics, and administration in one connected backend and database.
+- Do not create real-estate agent accounts, commissions, or agent dashboards.
+- Protect customer records, enquiries, private chats, administration, and confidential documents.
+- Read availability from the database, and validate important inventory changes with transactions.
+- Label indicative geographic boundaries separately from legally verified survey information.
+- Do not present clicks, visits, reservations, enquiries, or listing views as stronger events than they are.
+- Clearly label seed data and never present it as company inventory.
+- Prefer affordable and open-source choices, explaining free-tier limits before relying on them.
+- Work one small feature at a time, run it, test it, and wait for `APPROVED`, `ERROR`, `MODIFY`, or `EXPLAIN`.
+
+The full project specification and development protocol are not yet stored in this repository.
+
+## Planned technology decisions (not yet made)
+
+- Backend, authentication, and storage: Supabase with PostgreSQL and PostGIS is the planned starting point; verify compatibility, limits, and cost at Phase 3.
+- Mapping: MapLibre GL JS with a compatible drawing library is the starting candidate; verify maintenance, compatibility, license, limits, and cost first.
+- Analytics: Google Analytics 4, optional PostHog, PostgreSQL first-party event tables, and Recharts are candidates; keep personal data out of third-party tools.
+- Communication: choose a transactional email provider; use WhatsApp click-to-chat first.
+- UI: shadcn/ui and Lucide icons are planned and not installed.
+- Hosting: choose a Next.js-compatible affordable host and verify its supported Node version.
+
+## How to work in this repository
+
+Verified commands:
+
+```powershell
+npm run lint
+npm run typecheck
+npm run check
+npm run test:e2e
+npm run build
+npm run dev
+npm run start
+```
+
+`npm run typecheck` runs `next typegen && tsc --noEmit`. `npm run check` runs lint, typecheck, and build. The CR-04 Stage 1 gate ran `npm.cmd run check` and `npm.cmd run test:e2e`.
+
+Work on a branch named for the work, keep commits small, and merge into `main` only after Ryan replies `APPROVED`. Use `git log --branches` for normal project history; agent checkpoint refs are intentionally kept outside the normal branch view.
+
+Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
+
+Commands listed above that were not run in CR-04 are marked by their absence from the Stage 1 gate; `lint`, `typecheck`, `check`, `test:e2e`, and `build` were run.
+
+## Recommended next step
+
+**Recommended; Ryan decides.**
+
+1. **CR-05:** Store the project specification and agent rules in the repository. This resolves OI-07 and gives future sessions a durable source of truth.
+2. **CI:** Add clean-runner lint, typecheck, build, and Playwright checks after the Node version policy is decided. This resolves OI-01 without hiding the OI-03 mismatch.
+3. **Phase 1 items 3 and 4:** Establish project structure and design foundations before adding product pages.
+4. **Phase 2, Feature 1:** Add basic navigation and site layout using clearly labelled seed data.
+
+Seed data is temporary and must never be presented as real inventory.
+
+## How to update this file
+
+After each feature is **Approved**, add one change-log entry using the template in CR-04 Appendix C, update the Snapshot and Roadmap status, move resolved open items out and note them in the entry, and update `Last updated`. Never mark work complete because code exists. Record approval only when Ryan has replied `APPROVED`.
