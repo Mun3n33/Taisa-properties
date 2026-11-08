@@ -58,7 +58,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files created: `.gitignore`, `AGENTS.md`, `PROJECT_PROGRESS.md`, `README.md`, `eslint.config.mjs`, `next.config.ts`, `package-lock.json`, `package.json`, `src/app/favicon.ico`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `tsconfig.json`.
 - Files modified: none in the baseline commit.
 - Files deleted: none.
-- Dependencies added: Next.js, React, React DOM, TypeScript, Tailwind CSS, Tailwind Turbopack loader, ESLint, Next ESLint config, and type packages.
+- Dependencies added: Next.js, React, React DOM, TypeScript, Tailwind CSS, Tailwind CSS integration wired through next.config.ts (see OI-02), ESLint, Next ESLint config, and type packages.
 - Database changes: none.
 - Tests performed: lint and build were run by the foundation work; the original progress entry also reports a development-server HTTP 200 check.
 - Known issues: approval was not recorded in the ledger.
@@ -72,10 +72,10 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - What was implemented: Git repository, baseline commit, `main`, and `chore/foundation-hardening`; stray development-server logs were removed.
 - Files created: Git metadata, not repository files.
 - Files modified: none.
-- Files deleted: `step0-dev.stdout.log` and `step0-dev.stderr.log`.
+- Files deleted: `step0-dev.stdout.log` and `step0-dev.stderr.log` (as reported by the previous session; not re-verifiable now).
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: Git hygiene and exact 13-file staging checks were run by CR-01; history corrections produced no extra project commits.
+- Tests performed: Git hygiene and exact 13-file staging checks were run by CR-01; history corrections produced no extra project commits (as reported by the previous session; not re-verifiable now).
 - Known issues: approval was not recorded in the ledger.
 - Approval: Human approval not recorded in this log.
 - Recommended next: CR-02.
@@ -154,7 +154,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Known issues: CR-04 approval is pending; `main` has not been changed.
 - Approval: Awaiting Ryan's review (Stage 2 records the outcome).
 - Recommended next: Review this file, then approve or request modifications.
-- Commits: `dfa51df` archives the briefs; the progress-log commit is created during this Stage 1 run.
+- Commits: `dfa51df` archives the briefs; `823e9ab` rewrites this log; a final commit titled `docs: record CR-04 approval` records Ryan's approval.
 
 ## Dependencies
 
@@ -164,7 +164,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 | `react` | `19.3.0` | React runtime | `3582f15` | Direct dependency |
 | `react-dom` | `19.3.0` | React DOM runtime | `3582f15` | Direct dependency |
 | `@playwright/test` | `^1.65.0` | Browser end-to-end testing | `3e9ab25` | Dev dependency |
-| `@tailwindcss/turbopack` | `^4` | Tailwind CSS Turbopack loader | `3582f15` | Installed `4.3.4` |
+| `@tailwindcss/turbopack` | `^4` | Tailwind CSS integration wired through next.config.ts (see OI-02) | `3582f15` | Installed `4.3.4` |
 | `@types/node` | `^20` | Node.js type definitions | `3582f15` | Major 20 while runtime Node is major 26 |
 | `@types/react` | `^19` | React type definitions | `3582f15` | Dev dependency |
 | `@types/react-dom` | `^19` | React DOM type definitions | `3582f15` | Dev dependency |
@@ -256,25 +256,23 @@ The full project specification and development protocol are not yet stored in th
 
 ## How to work in this repository
 
-Verified commands:
+Available commands (all exist in package.json):
 
 ```powershell
-npm run lint
-npm run typecheck
-npm run check
-npm run test:e2e
-npm run build
-npm run dev
-npm run start
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run check
+npm.cmd run test:e2e
+npm.cmd run build
+npm.cmd run dev (not run in CR-04)
+npm.cmd run start (not run in CR-04)
 ```
 
-`npm run typecheck` runs `next typegen && tsc --noEmit`. `npm run check` runs lint, typecheck, and build. The CR-04 Stage 1 gate ran `npm.cmd run check` and `npm.cmd run test:e2e`.
+`npm.cmd run typecheck` runs `next typegen && tsc --noEmit`. `npm.cmd run check` runs lint, typecheck, and build. The CR-04 Stage 1 gate ran `npm.cmd run check` and `npm.cmd run test:e2e`.
 
 Work on a branch named for the work, keep commits small, and merge into `main` only after Ryan replies `APPROVED`. Use `git log --branches` for normal project history; agent checkpoint refs are intentionally kept outside the normal branch view.
 
 Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
-
-Commands listed above that were not run in CR-04 are marked by their absence from the Stage 1 gate; `lint`, `typecheck`, `check`, `test:e2e`, and `build` were run.
 
 ## Recommended next step
 
