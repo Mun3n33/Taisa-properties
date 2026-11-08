@@ -47,7 +47,13 @@ test("logo loads with accessible alternative text", async ({ page }) => {
   const logo = page.locator('img[src*="logo-mark"]');
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute("alt", "Taisa Properties logo");
-  await expect.poll(() => logo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      logo.evaluate((image) =>
+        image instanceof HTMLImageElement ? image.naturalWidth : 0,
+      ),
+    )
+    .toBeGreaterThan(0);
 });
 
 test("homepage does not scroll sideways on a phone", async ({ page }) => {
