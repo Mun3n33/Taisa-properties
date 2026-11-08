@@ -1,0 +1,12 @@
+# Change-request briefs
+
+This folder archives the briefs given to the coding agent for each change request (CR). They are historical records of what was asked, not live instructions. Do not re-run an archived brief.
+
+When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the source of truth.
+
+| Brief | Outcome note |
+|---|---|
+| `CR-03.md` | Executed 2026-11-08. The Stage A audit proposed deleting the agent checkpoint refs (`refs/agents/...`); that step was skipped by decision (D-07). |
+| `CR-04.md` | Executed 2026-11-08. The approval message corrected wording and widened the Stage 2 edit list; the changes landed in commits `7881940` and `2bf977b`. |
+
+New briefs are saved here as `CR-NN.md` before the agent runs them.
