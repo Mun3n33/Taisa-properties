@@ -154,7 +154,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Known issues: none known at approval
 - Approval: Approved by Ryan, 2026-11-08
 - Recommended next: CR-05: store the project specification and agent rules in the repository
-- Commits: `dfa51df` archives the briefs; `823e9ab` rewrites this log; a final commit titled `docs: record CR-04 approval` records Ryan's approval.
+- Commits: `dfa51df` archives the briefs; `823e9ab` rewrites this log; `7881940` corrects wording after review; `2bf977b` records Ryan's approval. Post-approval corrections are made in later docs-only commits and merged only after Ryan's APPROVED.
 
 ## Dependencies
 
@@ -264,8 +264,8 @@ npm.cmd run typecheck
 npm.cmd run check
 npm.cmd run test:e2e
 npm.cmd run build
-npm.cmd run dev (not run in CR-04)
-npm.cmd run start (not run in CR-04)
+npm.cmd run dev    # not run in CR-04
+npm.cmd run start    # not run in CR-04
 ```
 
 `npm.cmd run typecheck` runs `next typegen && tsc --noEmit`. `npm.cmd run check` runs lint, typecheck, and build. The CR-04 Stage 1 gate ran `npm.cmd run check` and `npm.cmd run test:e2e`.
