@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-08  
+Last updated: 2026-11-09  
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -11,11 +11,12 @@ This file records verified project work, decisions, approvals, open items, and t
 |---|---|
 | Branch | `main` |
 | Approved baseline | `main` (includes CR-04); `chore/foundation-hardening` remains at `6240085` |
+| Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0` |
 | Routes | `/` and `/_not-found` from the CR-04 Stage 1 build gate |
-| Automated tests | 1 Playwright homepage test; it checks the heading and temporary landing-page copy |
+| Automated tests | 6 Playwright tests; they cover the homepage, metadata, icons, design tokens, logo loading, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | None |
 | Authentication | None |
@@ -46,6 +47,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Foundation hardening: Playwright test and dependency override | Verified | Human approval not recorded in this log |
 | CR-03: Repository hygiene and baseline merge | Approved | Approved by Ryan, 2026-11-08, after four reviewer checks matched (branch graph, diff showing only `.gitignore`, empty-folder check, dev server landing page) |
 | CR-04: Progress log rewrite and change-request archive | Approved | Approved by Ryan, 2026-11-08 |
+| CR-05: Design foundations and base project structure | Approved | Approved by Ryan, 2026-11-09 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -156,6 +158,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-05: store the project specification and agent rules in the repository
 - Commits: `dfa51df` archives the briefs; `823e9ab` rewrites this log; `7881940` corrects wording after review; `2bf977b` records Ryan's approval. Post-approval corrections are made in later docs-only commits and merged only after Ryan's APPROVED.
 
+### CR-05: Design foundations and base project structure
+- Phase / feature: Phase 1, items 3 and 4
+- Status: Approved
+- What was implemented: Added light design tokens, Inter typography, real metadata, placeholder brand assets and app icons, reusable layout primitives, a Logo component, and a token-based landing page.
+- Files created: `docs/change-requests/CR-05.md`, `public/brand/logo-mark.png`, `src/app/icon.png`, `src/app/apple-icon.png`, `src/components/brand/logo.tsx`, `src/components/layout/container.tsx`, `src/components/layout/section.tsx`, `tests/design-foundations.spec.ts`.
+- Files modified: `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`.
+- Files deleted: `src/app/favicon.ico`, root `taisa-logo-placeholder.png` after the logo was moved.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 6 tests; `npm.cmd audit` reported 0 vulnerabilities; the amended logo hash was verified on all three PNG copies.
+- Known issues: The logo placeholder hash was amended by Ryan; the download re-encoded the PNG.
+- Approval: Approved by Ryan, 2026-11-09
+- Recommended next: Phase 2, Feature 1 (site layout: header with `Logo`, navigation, footer).
+- Commits: `0e4c46c` archives the brief; `43e4729` adds design foundations; `8e99ab1` adds design foundation tests; `c49e17f` fixes the typed logo image assertion.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -198,26 +215,33 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-07 | Keep `refs/agents/<session-id>/checkpoints/turn/*` refs | The environment recreates them; deletion is not durable and they may be undo points (unconfirmed) | If the agent environment changes |
 | D-08 | Merge feature branches into `main` only after Ryan replies `APPROVED` | CR-04 establishes this approval gate | If Ryan changes the workflow |
 | D-09 | Use Playwright for end-to-end tests; the first test covers the homepage | Verified in `playwright.config.ts` and `tests/homepage.spec.ts` | When test needs expand |
+| D-10 | Colour tokens are CSS variables in `:root`, published to Tailwind with `@theme inline`, named like shadcn/ui so adding it later is easy | CR-05 design foundations | When shadcn/ui is first needed |
+| D-11 | Light theme only for now | CR-05 design foundations | If dark mode is wanted |
+| D-12 | Folder conventions: `src/app` for routes only; `src/components/<area>/` for shared components (`layout/`, `brand/`, and later `ui/`); `src/lib/` for helpers when needed; `public/brand/` for brand assets; `tests/` for Playwright specs; kebab-case file names and named exports | CR-05 design foundations | If the project structure changes |
+| D-13 | Next 16 images: `priority` is deprecated; small above-the-fold images use `loading="eager"`; `preload` is reserved for the single main hero image | CR-05 design foundations | When the main hero image is added |
 
 ## Open items
 
 | ID | Item | Impact | Proposed handling | When |
 |---|---|---|---|---|
 | OI-01 | No CI | Checks are manual | Add lint, typecheck, build, and Playwright with `npm ci` on a clean runner | After Node policy |
-| OI-02 | Non-standard Tailwind wiring | It works but differs from the documented PostCSS route | Decide separately whether to migrate | Separate change request |
+| OI-02 | Non-standard Tailwind wiring | It works but differs from the documented PostCSS route | Decide separately whether to migrate. shadcn/ui uses the same `:root` plus `@theme inline` pattern, so the tokens are name-compatible; the shadcn CLI itself has not been tested against this Tailwind wiring. | Separate change request |
 | OI-03 | `@types/node` major 20 vs Node major 26 | Types and runtime policy are not aligned | Decide supported Node version, then align types and CI | Before CI |
 | OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release | Dependency maintenance |
 | OI-05 | Agent checkpoint refs | Extra refs appear in Git tooling | Keep them; inspect with `git log --branches` | Ongoing |
-| OI-06 | Design placeholders | Dark colors, Arial, placeholder metadata and temporary copy remain | Define design foundations | Phase 1 |
+| OI-06 | Design placeholders | The landing page copy is still temporary | Keep the copy temporary until product content is approved | Ongoing |
 | OI-07 | Specification and agent rules are not in the repository | Future sessions lack the full project protocol | Store specification under `docs/` and add project rules to `AGENTS.md` | CR-05 |
 | OI-08 | `README.md` is starter documentation | It does not describe the current workflow fully | Update in a separate approved change | Documentation work |
+| OI-09 | Dark mode not provided | The current design is light only | Add a dark token set if dark mode is wanted | Future design work |
+| OI-10 | Logo and icons are placeholders | They must be replaced with real brand assets; the apple icon has transparent corners, which iOS shows as black | Replace when real brand assets are available | Future brand work |
+| OI-11 | Inter uses `next/font/google` | Builds need network access to fetch the Inter font | Consider self-hosting if offline builds are ever required | Deployment planning |
 
 ## Roadmap status
 
 | Phase | Items | Status |
 |---|---|---|
 | Phase 1, Foundation | Initialise Next.js; confirm app runs | Verified |
-| Phase 1, Foundation | Basic project structure; styling and design foundations | Planned |
+| Phase 1, Foundation | Basic project structure; styling and design foundations | Approved via CR-05 |
 | Phase 1, Foundation | Git | Approved via CR-03 |
 | Phase 1, Foundation | Documentation | Approved via CR-04 |
 | Phase 2, Public website foundation | Navigation, homepage structure, responsive layout, listing card, browse page, listing details | Planned |

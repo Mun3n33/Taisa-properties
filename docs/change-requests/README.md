@@ -8,5 +8,6 @@ When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the sou
 |---|---|
 | `CR-03.md` | Executed 2026-11-08. The Stage A audit proposed deleting the agent checkpoint refs (`refs/agents/...`); that step was skipped by decision (D-07). |
 | `CR-04.md` | Executed 2026-11-08. The approval message corrected wording and widened the Stage 2 edit list; the changes landed in commits `7881940` and `2bf977b`. |
+| `CR-05.md` | Executed 2026-11-09. Added design foundations, layout primitives, placeholder brand assets, and six Playwright tests. Logo placeholder hash amended in chat; the download re-encoded the PNG. |
 
 New briefs are saved here as `CR-NN.md` before the agent runs them.
