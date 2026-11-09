@@ -44,7 +44,7 @@ test("design tokens are applied", async ({ page }) => {
 test("logo loads with accessible alternative text", async ({ page }) => {
   await page.goto("/");
 
-  const logo = page.locator('img[src*="logo-mark"]');
+  const logo = page.locator('main img[src*="logo-mark"]');
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute("alt", "Taisa Properties logo");
   await expect
