@@ -4,26 +4,24 @@ import { Section } from "@/components/layout/section";
 
 export default function Home() {
   return (
-    <main>
-      <Section className="flex min-h-screen items-center">
-        <Container>
-          <div className="mx-auto max-w-3xl">
-            <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-sm sm:px-10 sm:py-16">
-              <Logo size={64} showWordmark={false} className="mb-6" />
-              <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary sm:text-sm">
-                Land sales made simple
-              </p>
-              <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-                Taisa Properties
-              </h1>
-              <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7 md:text-lg">
-                A new property experience is taking shape. This temporary page
-                confirms that the project foundation is running successfully.
-              </p>
-            </div>
+    <Section className="flex flex-1 items-center">
+      <Container>
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-sm sm:px-10 sm:py-16">
+            <Logo size={64} showWordmark={false} className="mb-6" />
+            <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary sm:text-sm">
+              Land sales made simple
+            </p>
+            <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl">
+              Taisa Properties
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7 md:text-lg">
+              A new property experience is taking shape. This temporary page
+              confirms that the project foundation is running successfully.
+            </p>
           </div>
-        </Container>
-      </Section>
-    </main>
+        </div>
+      </Container>
+    </Section>
   );
 }
