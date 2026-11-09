@@ -6,7 +6,7 @@ A land sales and property discovery website, built with Next.js, React, TypeScri
 
 ## Requirements
 
-- Node.js and npm. The Node version used in development is recorded in `PROJECT_PROGRESS.md`.
+- Node.js 26 (Active LTS; see `.nvmrc`) and npm.
 - Internet access for the first build: the Inter font is downloaded from Google Fonts.
 
 ## Getting started
