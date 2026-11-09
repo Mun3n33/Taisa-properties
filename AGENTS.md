@@ -7,3 +7,36 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Taisa Properties project rules
+
+Read `PROJECT_PROGRESS.md` first. It records the current state, decisions, open items and roadmap. Past change-request briefs are in `docs/change-requests/` and are historical records, not live instructions.
+
+### How to work
+
+- One small feature per branch (`feat/`, `chore/`, `docs/`). Merge into `main` with `git merge --ff-only`, and only after Ryan replies `APPROVED` in chat. Record the approval in `PROJECT_PROGRESS.md` on the branch before merging.
+- Stop at every approval gate. Never merge, mark work `Approved` in the log, or start the next step until Ryan has approved.
+- Do only what the current brief says. Do not add dependencies, change configuration or edit files outside its scope. If you notice something else worth fixing, report it; do not fix it.
+- Never run destructive git commands (`reset --hard`, `clean`, force-push, `gc`, `prune`, `rebase`, amend) without Ryan's explicit approval. Never delete `refs/agents/...` refs.
+- Windows PowerShell: use `npm.cmd` and `git --no-pager`, check `$LASTEXITCODE` after native commands, and edit files with the editor tool, not PowerShell string replacement.
+- Reports: say only what you ran and what it returned. Do not retype or paste command output from memory; Ryan runs his own checks. If you did not run something, say so.
+- Standard checks before reporting: `npm.cmd run check`, `npm.cmd run test:e2e`, `npm.cmd audit`.
+
+### Product and business rules
+
+- One connected system: website, chatbot, CRM, analytics and admin share one backend and database.
+- No real-estate agent accounts, commissions or dashboards. Administrators manage customers directly.
+- Privacy: never expose customer records, enquiries, chat messages, admin records or confidential land documents. Keep anonymous visitor activity separate from identifiable customer data. Send no personal data to third-party analytics.
+- Plot availability comes from the database, and important inventory changes use validation and transactions.
+- Administrator-drawn map boundaries are indicative. Never present them as legally verified survey boundaries.
+- Analytics must not overstate: a WhatsApp click is not a sent message, a site-visit request is not a visit, an enquiry or reservation is not a sale, and a view is not a unique visitor. Never show fake analytics as real.
+- Seed or placeholder data must be clearly labelled and never presented as real inventory.
+- Prefer affordable and open-source options, and explain free-tier limits before depending on them.
+- Keep code simple and readable (the owner is learning) with short comments where logic is not obvious, but never weaken security, database integrity or business logic for brevity.
+
+### Code conventions
+
+- Colours come from the design tokens in `src/app/globals.css` (`bg-background`, `text-primary`, and so on). Do not use raw palette classes or hex colours in components.
+- Folders: `src/app` for routes only; `src/components/<area>/` for shared components; `src/lib/` for helpers and site config; `public/brand/` for brand assets; `tests/` for Playwright specs. Use kebab-case file names and named exports.
+- Navigation links live in `src/lib/site-config.ts` and only point to pages that exist.
+- Next.js 16: do not use the deprecated `priority` prop on `next/image`.
