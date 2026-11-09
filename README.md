@@ -1,38 +1,43 @@
 # Taisa Properties
 
-The initial foundation for the Taisa Properties land-sales web application.
+A land sales and property discovery website, built with Next.js, React, TypeScript and Tailwind CSS.
+
+**Status:** early development. A styled landing page and the site layout (header, navigation, footer) exist so far. See `PROJECT_PROGRESS.md` for the current state, decisions, open items and roadmap.
 
 ## Requirements
 
-- Node.js LTS and npm
-- Windows PowerShell
-- VS Code
+- Node.js and npm. The Node version used in development is recorded in `PROJECT_PROGRESS.md`.
+- Internet access for the first build: the Inter font is downloaded from Google Fonts.
 
-## Run locally
+## Getting started
 
-From this project folder, install dependencies and start the development server:
-
-```powershell
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in a browser.
-
-## Validate the project
+On Windows PowerShell:
 
 ```powershell
-npm run lint
-npm run build
+npm.cmd install
+npm.cmd run dev
 ```
 
-## Important folders and files
+Then open http://localhost:3000. On macOS or Linux, use `npm` instead of `npm.cmd`.
 
-- `src/app/page.tsx` — the temporary landing page.
-- `src/app/layout.tsx` — the shared HTML layout and page metadata.
-- `src/app/globals.css` — global styles and Tailwind CSS import.
-- `public/` — static files served directly by the application.
-- `package.json` — scripts and project dependencies.
-- `tsconfig.json` — TypeScript configuration.
-- `next.config.ts` — Next.js configuration.
-- `PROJECT_PROGRESS.md` — feature progress and approval status.
+## Checks
+
+```powershell
+npm.cmd run check      # lint, type check and production build
+npm.cmd run test:e2e   # Playwright browser tests
+```
+
+If Playwright reports missing browsers, follow the instruction it prints.
+
+## Project layout
+
+- `src/app/` pages and the root layout
+- `src/components/` shared components, grouped by area
+- `src/lib/` helpers and site settings (including the navigation list)
+- `public/brand/` brand assets (the logo is a placeholder for now)
+- `tests/` Playwright tests
+- `docs/change-requests/` archived briefs for past changes
+
+## Working on this project
+
+Work happens on branches and merges into `main` only after the owner approves it. AI coding agents should read `AGENTS.md` first.
