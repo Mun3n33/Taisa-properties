@@ -16,13 +16,13 @@ This file records verified project work, decisions, approvals, open items, and t
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0` |
 | Routes | `/` and `/_not-found` from the CR-04 Stage 1 build gate |
-| Automated tests | 6 Playwright tests; they cover the homepage, metadata, icons, design tokens, logo loading, and phone-width overflow |
+| Automated tests | 12 Playwright tests; they cover the homepage, design foundations, header, navigation, footer, skip link, structure, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | None |
 | Authentication | None |
 | CI | None |
 | Deployment | None |
-| Product state | styled landing page only; no product features |
+| Product state | styled landing page inside a site shell (header, navigation, footer); no product features |
 
 ## Status words and completion rule
 
@@ -48,6 +48,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-03: Repository hygiene and baseline merge | Approved | Approved by Ryan, 2026-11-08, after four reviewer checks matched (branch graph, diff showing only `.gitignore`, empty-folder check, dev server landing page) |
 | CR-04: Progress log rewrite and change-request archive | Approved | Approved by Ryan, 2026-11-08 |
 | CR-05: Design foundations and base project structure | Approved | Approved by Ryan, 2026-11-09 |
+| CR-06: Site layout and project docs | Approved | Approved by Ryan, 2026-11-09 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -155,7 +156,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Tests performed: CR-04 Stage 1 verification includes documentation checks plus `npm run check` and Playwright on 2026-11-08.
 - Known issues: none known at approval
 - Approval: Approved by Ryan, 2026-11-08
-- Recommended next: CR-05: store the project specification and agent rules in the repository
+- Recommended next: CR-05: store the project specification and agent rules in the repository (superseded: CR-05 became the design foundations change; the AGENTS.md rules and README landed in CR-06)
 - Commits: `dfa51df` archives the briefs; `823e9ab` rewrites this log; `7881940` corrects wording after review; `2bf977b` records Ryan's approval. Post-approval corrections are made in later docs-only commits and merged only after Ryan's APPROVED.
 
 ### CR-05: Design foundations and base project structure
@@ -172,6 +173,20 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Approval: Approved by Ryan, 2026-11-09
 - Recommended next: Phase 2, Feature 1 (site layout: header with `Logo`, navigation, footer).
 - Commits: `0e4c46c` archives the brief; `43e4729` adds design foundations; `8e99ab1` adds design foundation tests; `c49e17f` fixes the typed logo image assertion.
+
+### CR-06: Site layout and project docs
+- Phase / feature: Phase 2, basic navigation and responsive layout at shell level
+- Status: Approved
+- What was implemented: Added the shared header, Home navigation, footer, skip-to-content link, central navigation config, project rules, and project README.
+- Files created: `docs/change-requests/CR-06.md`, `src/lib/site-config.ts`, `src/components/layout/main-nav.tsx`, `src/components/layout/site-footer.tsx`, `src/components/layout/site-header.tsx`, `tests/site-layout.spec.ts`.
+- Files modified: `AGENTS.md`, `README.md`, `src/app/layout.tsx`, `src/app/page.tsx`, `tests/design-foundations.spec.ts`.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 12 tests; `npm.cmd audit` reported 0 vulnerabilities.
+- Known issues: No mobile menu, real contact details, listings, database, authentication, CI, or deployment were added.
+- Approval: Approved by Ryan, 2026-11-09
+- Recommended next: CR-07: create a private GitHub repository, decide the Node version policy, and add CI.
+- Commits: `f236162` archives the brief; `cb2d0fc` appends project rules; `499cdf3` replaces the README; `60132be` adds the site shell; `424a865` adds site layout tests.
 
 ## Dependencies
 
@@ -230,11 +245,14 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release | Dependency maintenance |
 | OI-05 | Agent checkpoint refs | Extra refs appear in Git tooling | Keep them; inspect with `git log --branches` | Ongoing |
 | OI-06 | Design placeholders | The landing page copy is still temporary | Keep the copy temporary until product content is approved | Ongoing |
-| OI-07 | Specification and agent rules are not in the repository | Future sessions lack the full project protocol | Store specification under `docs/` and add project rules to `AGENTS.md` | CR-05 |
-| OI-08 | `README.md` is starter documentation | It does not describe the current workflow fully | Update in a separate approved change | Documentation work |
+| OI-07 | The full specification is not in the repository | Future sessions still lack the full project protocol | Agent rules added to `AGENTS.md` (CR-06); store the full specification separately | Ongoing |
+| OI-08 | `README.md` is starter documentation | Resolved by the project README replacement | No further action for CR-06 | Resolved by CR-06 |
 | OI-09 | Dark mode not provided | The current design is light only | Add a dark token set if dark mode is wanted | Future design work |
 | OI-10 | Logo and icons are placeholders | They must be replaced with real brand assets; the apple icon has transparent corners, which iOS shows as black | Replace when real brand assets are available | Future brand work |
 | OI-11 | Inter uses `next/font/google` | Builds need network access to fetch the Inter font | Consider self-hosting if offline builds are ever required | Deployment planning |
+| OI-12 | There is no mobile menu | The navigation is an inline list that wraps | Add a menu when there are more than about four links or the links no longer fit | Future navigation work |
+| OI-13 | Footer contact details are a placeholder | Real contact details and legal pages are not available | Add them when available | Future content work |
+| OI-14 | There is no remote repository, so the project has no off-machine backup | The project has no off-machine backup | Resolve with CR-07 | CR-07 |
 
 ## Roadmap status
 
@@ -244,7 +262,8 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 1, Foundation | Basic project structure; styling and design foundations | Approved via CR-05 |
 | Phase 1, Foundation | Git | Approved via CR-03 |
 | Phase 1, Foundation | Documentation | Approved via CR-04 |
-| Phase 2, Public website foundation | Navigation, homepage structure, responsive layout, listing card, browse page, listing details | Planned |
+| Phase 2, Public website foundation | Basic navigation and responsive layout | Approved via CR-06 (site shell only; each new page must still be checked at phone width) |
+| Phase 2, Public website foundation | Homepage structure, listing card, browse page, listing details | Planned |
 | Phase 3, Database and authentication | Backend, auth, migrations, listing tables, website connection, admin controls | Planned |
 | Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
@@ -302,10 +321,10 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-05:** Store the project specification and agent rules in the repository. This resolves OI-07 and gives future sessions a durable source of truth.
-2. **CI:** Add clean-runner lint, typecheck, build, and Playwright checks after the Node version policy is decided. This resolves OI-01 without hiding the OI-03 mismatch.
-3. **Phase 1 items 3 and 4:** Establish project structure and design foundations before adding product pages.
-4. **Phase 2, Feature 1:** Add basic navigation and site layout using clearly labelled seed data.
+1. **CR-07:** Create a private GitHub repository, push `main` and the working branches only, decide the Node version policy (OI-03), and add CI (OI-01). Never use `--mirror`, which would upload the `refs/agents` refs.
+2. **Phase 2, next feature:** Add a listing data shape and listing card component using clearly labelled seed data.
+3. **Browse listings page:** Add the browse listings page.
+4. **Listing details page:** Add the listing details page.
 
 Seed data is temporary and must never be presented as real inventory.
 
