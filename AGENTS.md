@@ -40,3 +40,4 @@ Read `PROJECT_PROGRESS.md` first. It records the current state, decisions, open 
 - Folders: `src/app` for routes only; `src/components/<area>/` for shared components; `src/lib/` for helpers and site config; `public/brand/` for brand assets; `tests/` for Playwright specs. Use kebab-case file names and named exports.
 - Navigation links live in `src/lib/site-config.ts` and only point to pages that exist.
 - Next.js 16: do not use the deprecated `priority` prop on `next/image`.
+- Use `npm.cmd` only when typing commands in PowerShell. Never put `npm.cmd` or other Windows-only commands in config files, scripts, tests or CI workflows; use `npm`, which works on every platform.
