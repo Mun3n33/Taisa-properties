@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-09  
+Last updated: 2026-11-10  
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -10,17 +10,18 @@ This file records verified project work, decisions, approvals, open items, and t
 | Area | Current state |
 |---|---|
 | Branch | `main` |
-| Approved baseline | `main` (includes CR-04); `chore/foundation-hardening` remains at `6240085` |
+| Approved baseline | `main` (includes CR-07); `chore/foundation-hardening` remains at `6240085` |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
-| Node and npm | Node `v26.13.0`, npm `11.20.0` |
+| Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/` and `/_not-found` from the CR-04 Stage 1 build gate |
 | Automated tests | 12 Playwright tests; they cover the homepage, design foundations, header, navigation, footer, skip link, structure, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | None |
 | Authentication | None |
-| CI | None |
+| CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
+| Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
 | Product state | styled landing page inside a site shell (header, navigation, footer); no product features |
 
@@ -49,6 +50,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-04: Progress log rewrite and change-request archive | Approved | Approved by Ryan, 2026-11-08 |
 | CR-05: Design foundations and base project structure | Approved | Approved by Ryan, 2026-11-09 |
 | CR-06: Site layout and project docs | Approved | Approved by Ryan, 2026-11-09 |
+| CR-07: GitHub backup, Node policy and CI | Approved | Approved by Ryan, 2026-11-10 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -188,6 +190,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-07: create a private GitHub repository, decide the Node version policy, and add CI.
 - Commits: `f236162` archives the brief; `cb2d0fc` appends project rules; `499cdf3` replaces the README; `60132be` adds the site shell; `424a865` adds site layout tests.
 
+### CR-07: GitHub backup, Node policy and CI
+- Phase / feature: CR-07
+- Status: Approved
+- What was implemented: Added the Node 26 policy, private remote backup, GitHub Actions CI, and cross-platform npm configuration guidance.
+- Files created: `.nvmrc`, `.github/workflows/ci.yml`, `docs/change-requests/CR-07.md`.
+- Files modified: `package.json`, `package-lock.json`, `README.md`, `playwright.config.ts`, `AGENTS.md`.
+- Files deleted: none.
+- Dependencies added: none (changed: `@types/node` from `^20` to `^26`).
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 12 tests; `npm.cmd audit --audit-level=high` reported 0 vulnerabilities; GitHub Actions passed on Node 26.
+- Known issues: CI exposed a Windows-only `npm.cmd` in `playwright.config.ts`; it was fixed by using `npm`, which works on every platform.
+- Approval: Approved by Ryan, 2026-11-10
+- Recommended next: Phase 2: a listing data shape and listing card with clearly labelled seed data.
+- Commits: `3d93c1f` archives the brief; `3c35285` adopts Node 26; `1cbd878` adds CI; `6a0c37c` fixes the cross-platform Playwright command; `194ae2b` documents `npm.cmd` use in PowerShell.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -197,7 +214,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 | `react-dom` | `19.3.0` | React DOM runtime | `3582f15` | Direct dependency |
 | `@playwright/test` | `^1.65.0` | Browser end-to-end testing | `3e9ab25` | Dev dependency |
 | `@tailwindcss/turbopack` | `^4` | Tailwind CSS integration wired through next.config.ts (see OI-02) | `3582f15` | Installed `4.3.4` |
-| `@types/node` | `^20` | Node.js type definitions | `3582f15` | Major 20 while runtime Node is major 26 |
+| `@types/node` | `^26.6.6` | Node.js type definitions | `3c35285` | Installed `26.6.6`, aligned with the Node 26 runtime policy |
 | `@types/react` | `^19` | React type definitions | `3582f15` | Dev dependency |
 | `@types/react-dom` | `^19` | React DOM type definitions | `3582f15` | Dev dependency |
 | `eslint` | `^9` | JavaScript and TypeScript linting | `3582f15` | Dev dependency |
@@ -234,15 +251,19 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-11 | Light theme only for now | CR-05 design foundations | If dark mode is wanted |
 | D-12 | Folder conventions: `src/app` for routes only; `src/components/<area>/` for shared components (`layout/`, `brand/`, and later `ui/`); `src/lib/` for helpers when needed; `public/brand/` for brand assets; `tests/` for Playwright specs; kebab-case file names and named exports | CR-05 design foundations | If the project structure changes |
 | D-13 | Next 16 images: `priority` is deprecated; small above-the-fold images use `loading="eager"`; `preload` is reserved for the single main hero image | CR-05 design foundations | When the main hero image is added |
+| D-17 | Node 26 is the supported runtime (Active LTS from 2026-10-28 to 2029-04-30; Node 20 is end of life; the development machine runs 26). `.nvmrc` holds the major. No `engines` field until a hosting platform is chosen. Revisit in April 2027, when Node 27 arrives under the new yearly release model. | CR-07 | April 2027 |
+| D-18 | Remote and push policy: private GitHub repository named `taisa-properties`; push only named branches (`main` and working branches); never `git push --mirror` (it would upload `refs/agents` refs); no force pushes. | CR-07 | If the repository workflow changes |
+| D-19 | CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, the Playwright tests and `npm audit --audit-level=high` on every branch push, using official `actions/*` pinned to major version tags (v6) with read-only permissions. The audit step can turn red because of newly published advisories, not code changes. | CR-07 | If CI changes |
+| D-20 | Config files, scripts, tests and CI use `npm`, never `npm.cmd` (Windows-only); `npm.cmd` is only for typing in PowerShell | CR-07 amendment | If supported environments change |
 
 ## Open items
 
 | ID | Item | Impact | Proposed handling | When |
 |---|---|---|---|---|
-| OI-01 | No CI | Checks are manual | Add lint, typecheck, build, and Playwright with `npm ci` on a clean runner | After Node policy |
+| OI-01 | No CI | Checks are manual | Resolved by CR-07: GitHub Actions runs lint, typecheck, build, Playwright, and audit with `npm ci` on a clean runner | CR-07 |
 | OI-02 | Non-standard Tailwind wiring | It works but differs from the documented PostCSS route | Decide separately whether to migrate. shadcn/ui uses the same `:root` plus `@theme inline` pattern, so the tokens are name-compatible; the shadcn CLI itself has not been tested against this Tailwind wiring. | Separate change request |
-| OI-03 | `@types/node` major 20 vs Node major 26 | Types and runtime policy are not aligned | Decide supported Node version, then align types and CI | Before CI |
-| OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release | Dependency maintenance |
+| OI-03 | `@types/node` major 20 vs Node major 26 | Types and runtime policy are not aligned | Resolved by CR-07: Node 26 policy and matching type definitions are in place | CR-07 |
+| OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release. CI now installs from the lockfile with `npm ci` on a clean runner, which confirms the override resolves from scratch; still revisit when `typescript-eslint` publishes a patched release | Dependency maintenance |
 | OI-05 | Agent checkpoint refs | Extra refs appear in Git tooling | Keep them; inspect with `git log --branches` | Ongoing |
 | OI-06 | Design placeholders | The landing page copy is still temporary | Keep the copy temporary until product content is approved | Ongoing |
 | OI-07 | The full specification is not in the repository | Future sessions still lack the full project protocol | Agent rules added to `AGENTS.md` (CR-06); store the full specification separately | Ongoing |
@@ -252,7 +273,10 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-11 | Inter uses `next/font/google` | Builds need network access to fetch the Inter font | Consider self-hosting if offline builds are ever required | Deployment planning |
 | OI-12 | There is no mobile menu | The navigation is an inline list that wraps | Add a menu when there are more than about four links or the links no longer fit | Future navigation work |
 | OI-13 | Footer contact details are a placeholder | Real contact details and legal pages are not available | Add them when available | Future content work |
-| OI-14 | There is no remote repository, so the project has no off-machine backup | The project has no off-machine backup | Resolve with CR-07 | CR-07 |
+| OI-14 | There is no remote repository, so the project has no off-machine backup | The project has no off-machine backup | Resolved by CR-07: private remote backup is configured and `main` plus working branches are pushed | CR-07 |
+| OI-15 | GitHub Actions are pinned to major version tags, not commit hashes | Supply-chain changes can occur within a major tag | Consider hash pinning and Dependabot later | Future infrastructure work |
+| OI-16 | CI does not save Playwright reports or screenshots on failure | Browser-test diagnostics are limited | Add an artifact upload; verify the current version of `actions/upload-artifact` first | Future CI work |
+| OI-17 | Branch protection is not enabled | Merges into `main` are not gated by required CI | Revisit; private repositories may need a paid plan for it | Future repository administration |
 
 ## Roadmap status
 
@@ -321,10 +345,9 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-07:** Create a private GitHub repository, push `main` and the working branches only, decide the Node version policy (OI-03), and add CI (OI-01). Never use `--mirror`, which would upload the `refs/agents` refs.
-2. **Phase 2, next feature:** Add a listing data shape and listing card component using clearly labelled seed data.
-3. **Browse listings page:** Add the browse listings page.
-4. **Listing details page:** Add the listing details page.
+1. **Phase 2:** Add a listing data shape and listing card component using clearly labelled seed data.
+2. **Browse listings page:** Add the browse listings page.
+3. **Listing details page:** Add the listing details page.
 
 Seed data is temporary and must never be presented as real inventory.
 
