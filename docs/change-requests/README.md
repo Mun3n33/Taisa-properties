@@ -10,5 +10,6 @@ When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the sou
 | `CR-04.md` | Executed 2026-11-08. The approval message corrected wording and widened the Stage 2 edit list; the changes landed in commits `7881940` and `2bf977b`. |
 | `CR-05.md` | Executed 2026-11-09. Added design foundations, layout primitives, placeholder brand assets, and six Playwright tests. Logo placeholder hash amended in chat; the download re-encoded the PNG. |
 | `CR-06.md` | Executed 2026-11-09. Added the site shell, project rules, README, and 12 Playwright tests. |
+| `CR-07.md` | Executed 2026-11-10. Added Node 26 policy, GitHub Actions CI, and remote backup. CI exposed a Windows-only `npm.cmd` in `playwright.config.ts` and it was fixed. |
 
 New briefs are saved here as `CR-NN.md` before the agent runs them.
