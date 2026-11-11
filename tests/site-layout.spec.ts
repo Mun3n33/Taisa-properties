@@ -20,6 +20,37 @@ test("navigation marks Home as active", async ({ page }) => {
   );
 });
 
+test("mobile navigation opens and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Main" });
+  const menuButton = navigation.getByRole("button", { name: "Open menu" });
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await menuButton.click();
+  await expect(
+    navigation.getByRole("button", { name: "Close menu" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(navigation.getByRole("link", { name: "Browse land" })).toBeVisible();
+
+  await navigation.getByRole("link", { name: "Browse land" }).click();
+  await expect(page).toHaveURL(/\/listings$/);
+  await expect(navigation.getByRole("button", { name: "Open menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
+test("desktop navigation stays visible without a menu button", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Main" });
+  await expect(navigation.getByRole("link", { name: "Home" })).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Browse land" })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Open menu" })).toBeHidden();
+});
+
 test("footer contains placeholder contact details", async ({ page }) => {
   await page.goto("/");
 
