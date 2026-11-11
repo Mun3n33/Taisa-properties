@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-10  
+Last updated: 2026-11-11  
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -10,20 +10,20 @@ This file records verified project work, decisions, approvals, open items, and t
 | Area | Current state |
 |---|---|
 | Branch | `main` |
-| Approved baseline | `main` (includes CR-07); `chore/foundation-hardening` remains at `6240085` |
+| Approved baseline | `main` (includes CR-08); `chore/foundation-hardening` remains at `6240085` |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
-| Routes | `/` and `/_not-found` from the CR-04 Stage 1 build gate |
-| Automated tests | 12 Playwright tests; they cover the homepage, design foundations, header, navigation, footer, skip link, structure, and phone-width overflow |
+| Routes | `/`, `/_not-found`, `/listings`, and `/listings/[slug]` |
+| Automated tests | 23 Playwright tests; they cover the homepage, design foundations, site shell, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | None |
 | Authentication | None |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
-| Product state | styled landing page inside a site shell (header, navigation, footer); no product features |
+| Product state | site shell plus sample listings (browse and details pages, sample data only); no database |
 
 ## Status words and completion rule
 
@@ -51,6 +51,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-05: Design foundations and base project structure | Approved | Approved by Ryan, 2026-11-09 |
 | CR-06: Site layout and project docs | Approved | Approved by Ryan, 2026-11-09 |
 | CR-07: GitHub backup, Node policy and CI | Approved | Approved by Ryan, 2026-11-10 |
+| CR-08: Sample listings, browse page and listing details | Approved | Approved by Ryan, 2026-11-11 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -205,6 +206,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Phase 2: a listing data shape and listing card with clearly labelled seed data.
 - Commits: `3d93c1f` archives the brief; `3c35285` adopts Node 26; `1cbd878` adds CI; `6a0c37c` fixes the cross-platform Playwright command; `194ae2b` documents `npm.cmd` use in PowerShell.
 
+### CR-08: Sample listings, browse page and listing details
+- Phase / feature: Phase 2, Public website foundation
+- Status: Approved
+- What was implemented: Added listing types, six clearly labelled sample listings, async listing queries, browse and details pages, filters, sorting, plot tables, sample-data notices, a branded 404 page, and homepage/navigation links.
+- Files created: `docs/change-requests/CR-08.md`, `src/lib/format.ts`, `src/lib/listings/types.ts`, `src/lib/listings/labels.ts`, `src/lib/listings/sample-data.ts`, `src/lib/listings/queries.ts`, `src/components/common/button-link.tsx`, `src/components/listings/listing-badge.tsx`, `src/components/listings/listing-image-placeholder.tsx`, `src/components/listings/sample-data-notice.tsx`, `src/components/listings/listing-card.tsx`, `src/components/listings/plots-table.tsx`, `src/components/listings/listing-filter-form.tsx`, `src/app/listings/page.tsx`, `src/app/listings/[slug]/page.tsx`, `src/app/not-found.tsx`, `tests/listings.spec.ts`.
+- Files modified: `src/app/globals.css`, `src/lib/site-config.ts`, `src/app/page.tsx`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 23 tests; `npm.cmd audit` reported 0 vulnerabilities; phone-width and remote-ref checks passed.
+- Known issues: Sample data, KES currency, acres, square metres, and Kenyan place names are assumptions; listing images are placeholders.
+- Approval: Approved by Ryan, 2026-11-11
+- Recommended next: Phase 3 backend: create a Supabase project (Ryan's account), tables and migrations for listings and plots with row-level security, load the sample data, and switch `queries.ts` to read from the database; verify Supabase's current pricing, limits and Next.js 16 compatibility first.
+- Commits: `5a87842` archives the brief; `6615038` adds sample listings, browse page and listing details; `cc84bae` adds listing-page tests.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -247,7 +263,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-07 | Keep `refs/agents/<session-id>/checkpoints/turn/*` refs | The environment recreates them; deletion is not durable and they may be undo points (unconfirmed) | If the agent environment changes |
 | D-08 | Merge feature branches into `main` only after Ryan replies `APPROVED` | CR-04 establishes this approval gate | If Ryan changes the workflow |
 | D-09 | Use Playwright for end-to-end tests; the first test covers the homepage | Verified in `playwright.config.ts` and `tests/homepage.spec.ts` | When test needs expand |
-| D-10 | Colour tokens are CSS variables in `:root`, published to Tailwind with `@theme inline`, named like shadcn/ui so adding it later is easy | CR-05 design foundations | When shadcn/ui is first needed |
+| D-10 | Colour tokens are CSS variables in `:root`, published to Tailwind with `@theme inline`, named like shadcn/ui so adding it later is easy; `--input` token added for form-field borders (4.8:1 contrast on cards). | CR-05 design foundations; CR-08 | When shadcn/ui is first needed |
 | D-11 | Light theme only for now | CR-05 design foundations | If dark mode is wanted |
 | D-12 | Folder conventions: `src/app` for routes only; `src/components/<area>/` for shared components (`layout/`, `brand/`, and later `ui/`); `src/lib/` for helpers when needed; `public/brand/` for brand assets; `tests/` for Playwright specs; kebab-case file names and named exports | CR-05 design foundations | If the project structure changes |
 | D-13 | Next 16 images: `priority` is deprecated; small above-the-fold images use `loading="eager"`; `preload` is reserved for the single main hero image | CR-05 design foundations | When the main hero image is added |
@@ -255,6 +271,11 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-18 | Remote and push policy: private GitHub repository named `taisa-properties`; push only named branches (`main` and working branches); never `git push --mirror` (it would upload `refs/agents` refs); no force pushes. | CR-07 | If the repository workflow changes |
 | D-19 | CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, the Playwright tests and `npm audit --audit-level=high` on every branch push, using official `actions/*` pinned to major version tags (v6) with read-only permissions. The audit step can turn red because of newly published advisories, not code changes. | CR-07 | If CI changes |
 | D-20 | Config files, scripts, tests and CI use `npm`, never `npm.cmd` (Windows-only); `npm.cmd` is only for typing in PowerShell | CR-07 amendment | If supported environments change |
+| D-21 | Listings are read only through the async functions in `src/lib/listings/queries.ts`; sample data lives in one file and Phase 3 replaces the function bodies with database queries. | CR-08 | Phase 3 |
+| D-22 | Sample data is labelled everywhere (badge and notice) and kept out of search engines; all three depend on each listing's `isSample` flag, so real data removes them automatically. | CR-08 | When real listings replace sample data |
+| D-23 | Currency is KES and sizes are acres (with square metres shown); both are formatted in `src/lib/format.ts` (assumes a Kenyan business; confirm with the business). | CR-08 | Before real inventory |
+| D-24 | Filters are a plain HTML GET form: values live in the URL, work without JavaScript, and filtered pages can be shared. | CR-08 | If filtering changes |
+| D-25 | `src/components/common/` holds small components used across areas (for example `ButtonLink`); `src/components/listings/` holds listing components. | CR-08 | If component structure changes |
 
 ## Open items
 
@@ -277,6 +298,9 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-15 | GitHub Actions are pinned to major version tags, not commit hashes | Supply-chain changes can occur within a major tag | Consider hash pinning and Dependabot later | Future infrastructure work |
 | OI-16 | CI does not save Playwright reports or screenshots on failure | Browser-test diagnostics are limited | Add an artifact upload; verify the current version of `actions/upload-artifact` first | Future CI work |
 | OI-17 | Branch protection is not enabled | Merges into `main` are not gated by required CI | Revisit; private repositories may need a paid plan for it | Future repository administration |
+| OI-18 | No pagination | Fine for six listings; real data will need pagination | Add pagination when listing volume grows | Phase 3 |
+| OI-19 | Listing images are placeholder graphics | Listings need real images before production | Add uploads and real listing media | Phase 4 |
+| OI-20 | KES, acres, and Kenyan place names are assumptions | Business presentation may require different currency, units, or locations | Confirm with the business | Before real inventory |
 
 ## Roadmap status
 
@@ -287,7 +311,10 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 1, Foundation | Git | Approved via CR-03 |
 | Phase 1, Foundation | Documentation | Approved via CR-04 |
 | Phase 2, Public website foundation | Basic navigation and responsive layout | Approved via CR-06 (site shell only; each new page must still be checked at phone width) |
-| Phase 2, Public website foundation | Homepage structure, listing card, browse page, listing details | Planned |
+| Phase 2, Public website foundation | Homepage structure | Planned |
+| Phase 2, Public website foundation | Listing card component | Approved via CR-08 (sample data only) |
+| Phase 2, Public website foundation | Browse listings page | Approved via CR-08 (sample data only) |
+| Phase 2, Public website foundation | Individual listing details page | Approved via CR-08 (sample data only) |
 | Phase 3, Database and authentication | Backend, auth, migrations, listing tables, website connection, admin controls | Planned |
 | Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
@@ -345,9 +372,9 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **Phase 2:** Add a listing data shape and listing card component using clearly labelled seed data.
-2. **Browse listings page:** Add the browse listings page.
-3. **Listing details page:** Add the listing details page.
+1. **CR-09:** Phase 3 backend: create a Supabase project (Ryan's account), tables and migrations for listings and plots with row-level security, load the sample data, and switch `queries.ts` to read from the database; verify Supabase's current pricing, limits and Next.js 16 compatibility first.
+2. **CR-10:** Admin login and listing management (create, edit, publish).
+3. **Images, then maps:** Continue with Phases 4 and 5.
 
 Seed data is temporary and must never be presented as real inventory.
 
