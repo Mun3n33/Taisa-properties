@@ -3,5 +3,8 @@ export type NavItem = { label: string; href: string };
 
 export const siteConfig = {
   name: "Taisa Properties",
-  mainNav: [{ label: "Home", href: "/" }] satisfies NavItem[],
+  mainNav: [
+    { label: "Home", href: "/" },
+    { label: "Browse land", href: "/listings" },
+  ] satisfies NavItem[],
 };

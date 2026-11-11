@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/logo";
+import { ButtonLink } from "@/components/common/button-link";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 
@@ -19,6 +20,9 @@ export default function Home() {
               A new property experience is taking shape. This temporary page
               confirms that the project foundation is running successfully.
             </p>
+            <div className="mt-8">
+              <ButtonLink href="/listings">Browse sample listings</ButtonLink>
+            </div>
           </div>
         </div>
       </Container>

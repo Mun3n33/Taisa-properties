@@ -18,6 +18,7 @@
   --muted-foreground: #57534e;
 
   --border: #e7e5e4;
+  --input: #78716c;
 
   --primary: #166534;
   --primary-hover: #14532d;
@@ -42,6 +43,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
