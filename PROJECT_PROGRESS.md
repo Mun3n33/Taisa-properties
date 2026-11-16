@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-11  
+Last updated: 2026-11-17
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -16,14 +16,14 @@ This file records verified project work, decisions, approvals, open items, and t
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, and `/listings/[slug]` |
-| Automated tests | 23 Playwright tests; they cover the homepage, design foundations, site shell, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
+| Automated tests | 25 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
-| Database | None |
+| Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data |
 | Authentication | None |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell plus sample listings (browse and details pages, sample data only); no database |
+| Product state | site shell plus sample listings, readable from the database; no admin or authentication yet |
 
 ## Status words and completion rule
 
@@ -52,6 +52,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-06: Site layout and project docs | Approved | Approved by Ryan, 2026-11-09 |
 | CR-07: GitHub backup, Node policy and CI | Approved | Approved by Ryan, 2026-11-10 |
 | CR-08: Sample listings, browse page and listing details | Approved | Approved by Ryan, 2026-11-11 |
+| CR-09: Database (Supabase) and listings tables | Approved | Approved by Ryan, 2026-11-17 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -221,6 +222,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Phase 3 backend: create a Supabase project (Ryan's account), tables and migrations for listings and plots with row-level security, load the sample data, and switch `queries.ts` to read from the database; verify Supabase's current pricing, limits and Next.js 16 compatibility first.
 - Commits: `5a87842` archives the brief; `6615038` adds sample listings, browse page and listing details; `cc84bae` adds listing-page tests.
 
+### CR-09: Database (Supabase) and listings tables
+- Phase / feature: Phase 3, database service and public listings connection
+- Status: Approved
+- What was implemented: Added Supabase migrations and repeat-safe sample seed data for listings and plots, an opt-in Supabase data source, row mapping, database verification checks, environment documentation, and the exact pinned Supabase client dependency.
+- Files created: `docs/change-requests/CR-09.md`, `supabase/migrations/20261111000000_create_listings.sql`, `supabase/seed.sql`, `.env.example`, `src/lib/supabase/server.ts`, `src/lib/listings/map-rows.ts`, `src/lib/listings/supabase-source.ts`, `scripts/verify-supabase.mjs`.
+- Files modified: `src/lib/listings/queries.ts`, `.gitignore`, `package.json`, `package-lock.json`, `README.md`, `AGENTS.md`.
+- Files deleted: none.
+- Dependencies added: `@supabase/supabase-js` `2.118.0` (exact).
+- Database changes: `20261111000000_create_listings.sql`; tables `land_listings` and `development_plots`, row-level security, read-only public access, applied by Ryan in the Supabase SQL Editor.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 25 tests in sample mode and 25 tests in database mode; `npm.cmd run verify:db` reported ALL PASS; `npm.cmd audit` reported 0 vulnerabilities.
+- Known issues: The Free plan pauses a project after seven days of inactivity and has no backups; migrations are manual; the database path is not exercised by CI; filtering and pagination remain in memory; unreachable-database errors use the default error page; listing images remain placeholders.
+- Approval: Approved by Ryan, 2026-11-17
+- Recommended next: CR-10 authentication and an admin area: Supabase Auth with `@supabase/ssr`, an admin role table, row-level security write policies for admins only, admin login, and a dashboard layout; verify current Supabase and Next.js 16 session guidance first.
+- Commits: `6a3ca58` archives the brief; `af2d2fa` adds the schema and seed; `cc6a511` connects the optional Supabase source; `73fb7ec`, `7ca234e`, and `66fe5fc` correct package diff and secret-scan details.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -233,6 +249,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 | `@types/node` | `^26.6.6` | Node.js type definitions | `3c35285` | Installed `26.6.6`, aligned with the Node 26 runtime policy |
 | `@types/react` | `^19` | React type definitions | `3582f15` | Dev dependency |
 | `@types/react-dom` | `^19` | React DOM type definitions | `3582f15` | Dev dependency |
+| `@supabase/supabase-js` | `2.118.0` | Supabase client library; reads listings | `cc6a511` | Pinned exactly because the newest release was under two weeks old when chosen |
 | `eslint` | `^9` | JavaScript and TypeScript linting | `3582f15` | Dev dependency |
 | `eslint-config-next` | `16.4.5` | Next.js ESLint rules | `3582f15` | Dev dependency |
 | `tailwindcss` | `^4` | Utility-first CSS framework | `3582f15` | Installed `4.3.4` |
@@ -276,6 +293,11 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-23 | Currency is KES and sizes are acres (with square metres shown); both are formatted in `src/lib/format.ts` (assumes a Kenyan business; confirm with the business). | CR-08 | Before real inventory |
 | D-24 | Filters are a plain HTML GET form: values live in the URL, work without JavaScript, and filtered pages can be shared. | CR-08 | If filtering changes |
 | D-25 | `src/components/common/` holds small components used across areas (for example `ButtonLink`); `src/components/listings/` holds listing components. | CR-08 | If component structure changes |
+| D-26 | Supabase (PostgreSQL) is the backend. PostGIS and map columns are deferred to the Phase 5 migrations. | CR-09 | Phase 5 |
+| D-27 | Database changes are SQL files in `supabase/migrations/`, applied by hand in the Supabase SQL Editor for now; adopt the Supabase CLI and automated deploys later. | CR-09 | Future deployment work |
+| D-28 | Public (anonymous and signed-in) users get read-only access to published rows through row-level security. Explicit grants are included because Supabase stopped exposing new tables automatically. No write policies exist yet; admin writes arrive with authentication. | CR-09 | CR-10 |
+| D-29 | Only the publishable key is used in application code. Secret keys and the database password never enter the repository, a file, a report or a chat. `.env.local` is gitignored; `.env.example` documents the names. | CR-09 | Authentication |
+| D-30 | `LISTINGS_SOURCE=supabase` reads the database; anything else uses the sample data. CI and the default configuration use sample data, so builds do not depend on the database. | CR-09 | If the data-source configuration changes |
 
 ## Open items
 
@@ -301,6 +323,12 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-18 | No pagination | Fine for six listings; real data will need pagination | Add pagination when listing volume grows | Phase 3 |
 | OI-19 | Listing images are placeholder graphics | Listings need real images before production | Add uploads and real listing media | Phase 4 |
 | OI-20 | KES, acres, and Kenyan place names are assumptions | Business presentation may require different currency, units, or locations | Confirm with the business | Before real inventory |
+| OI-21 | The Free plan pauses a project after 7 days of inactivity and has no backups | Development data can become unavailable or unrecoverable | Upgrade to Pro or arrange backups before real inventory is entered | Before real inventory |
+| OI-22 | Migrations are applied manually | Schema changes are not automated | Adopt the Supabase CLI and a deploy step | Future infrastructure work |
+| OI-23 | Supabase has no Africa region | Network latency is a trade-off | Place the web host in the same region as the database | Deployment planning |
+| OI-24 | There is no friendly error page if the database is unreachable | Visitors see the default error page | Add a database-unavailable error state | CR-10 or later |
+| OI-25 | All listings are loaded and filtered in memory | Large inventories need database-side filtering and pagination | Move filtering and pagination into the database as inventory grows | Phase 3 continuation |
+| OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Add a database-mode job against a dedicated test project later | CI maintenance |
 
 ## Roadmap status
 
@@ -315,7 +343,12 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 2, Public website foundation | Listing card component | Approved via CR-08 (sample data only) |
 | Phase 2, Public website foundation | Browse listings page | Approved via CR-08 (sample data only) |
 | Phase 2, Public website foundation | Individual listing details page | Approved via CR-08 (sample data only) |
-| Phase 3, Database and authentication | Backend, auth, migrations, listing tables, website connection, admin controls | Planned |
+| Phase 3, Database and authentication | Set up the backend service | Approved via CR-09 |
+| Phase 3, Database and authentication | Create database migrations | Approved via CR-09 |
+| Phase 3, Database and authentication | Build listing tables | Approved via CR-09 |
+| Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
+| Phase 3, Database and authentication | Configure authentication | Planned |
+| Phase 3, Database and authentication | Add administrative access controls | Planned |
 | Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
 | Phase 6, Customer enquiries and CRM | Enquiries, profiles, pipeline, notes, visits, WhatsApp | Planned |
@@ -372,8 +405,8 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-09:** Phase 3 backend: create a Supabase project (Ryan's account), tables and migrations for listings and plots with row-level security, load the sample data, and switch `queries.ts` to read from the database; verify Supabase's current pricing, limits and Next.js 16 compatibility first.
-2. **CR-10:** Admin login and listing management (create, edit, publish).
+1. **CR-10:** Authentication and an admin area: Supabase Auth with `@supabase/ssr`, an admin role table, row-level security write policies for admins only, admin login, and a dashboard layout; verify current Supabase and Next.js 16 session guidance first.
+2. **Listing management:** Create, edit, publish and unpublish listings.
 3. **Images, then maps:** Continue with Phases 4 and 5.
 
 Seed data is temporary and must never be presented as real inventory.
