@@ -1,10 +1,19 @@
 // How the site reads listings. Every function is async on purpose: in Phase 3 the
 // bodies change to database queries and nothing that calls them has to change.
+import { cache } from "react";
 import { sampleListings } from "./sample-data";
+import { fetchPublishedListings } from "./supabase-source";
 import { LAND_CATEGORIES } from "./types";
 import type { Development, LandCategory, Listing, ListingKind } from "./types";
 
 export type SortOption = "price-asc" | "price-desc";
+
+// Where listings come from. Set LISTINGS_SOURCE=supabase (in .env.local) to read the
+// database; anything else uses the built-in sample data. cache() makes sure one page
+// view loads the listings once, however many functions ask for them.
+const loadListings = cache(async (): Promise<Listing[]> => {
+  return process.env.LISTINGS_SOURCE === "supabase" ? fetchPublishedListings() : sampleListings;
+});
 
 export type ListingFilters = {
   q?: string;
@@ -84,14 +93,15 @@ function matches(listing: Listing, filters: ListingFilters): boolean {
 }
 
 export async function getListings(filters: ListingFilters = {}): Promise<Listing[]> {
-  const results = sampleListings.filter((listing) => matches(listing, filters));
+  const all = await loadListings();
+  const results = all.filter((listing) => matches(listing, filters));
   if (!filters.sort) return results;
   const direction = filters.sort === "price-asc" ? 1 : -1;
   return results.sort((a, b) => {
     const priceA = listingPriceFromKes(a);
     const priceB = listingPriceFromKes(b);
     if (priceA === null && priceB === null) return 0;
-    if (priceA === null) return 1;
+    if (priceA === null) return 1; // listings with no price go last
     if (priceB === null) return -1;
     return (priceA - priceB) * direction;
   });
@@ -99,13 +109,13 @@ export async function getListings(filters: ListingFilters = {}): Promise<Listing
 
 /** True while any listing is placeholder data (drives the sample notice and the noindex rule). */
 export async function hasSampleListings(): Promise<boolean> {
-  return sampleListings.some((listing) => listing.isSample);
+  return (await loadListings()).some((listing) => listing.isSample);
 }
 
 export async function getListingBySlug(slug: string): Promise<Listing | undefined> {
-  return sampleListings.find((listing) => listing.slug === slug);
+  return (await loadListings()).find((listing) => listing.slug === slug);
 }
 
 export async function getCounties(): Promise<string[]> {
-  return Array.from(new Set(sampleListings.map((listing) => listing.county))).sort();
+  return Array.from(new Set((await loadListings()).map((listing) => listing.county))).sort();
 }

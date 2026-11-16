@@ -41,3 +41,13 @@ If Playwright reports missing browsers, follow the instruction it prints.
 ## Working on this project
 
 Work happens on branches and merges into `main` only after the owner approves it. AI coding agents should read `AGENTS.md` first.
+
+## Database (optional)
+
+By default the site shows built-in sample listings and needs no setup. To read listings from Supabase instead:
+
+1. Create a Supabase project and run the SQL files in `supabase/` in the Supabase SQL Editor: the migration first, then `seed.sql`.
+2. Copy `.env.example` to `.env.local` and fill in the project URL and the publishable key. Set `LISTINGS_SOURCE=supabase`.
+3. Check the setup with `npm.cmd run verify:db`.
+
+To run the browser tests against sample data, set `$env:LISTINGS_SOURCE='sample'` first. Never put a secret key or the database password in the code, in `.env.example`, or in chat.
