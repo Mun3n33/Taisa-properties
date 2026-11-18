@@ -44,3 +44,6 @@ Read `PROJECT_PROGRESS.md` first. It records the current state, decisions, open 
 
 - When asked for a status report or summary, reply in chat only. Do not create or commit files unless the brief or Ryan says so.
 - Never open, print, quote or commit `.env.local` or any key or password. Commands that load it (Next.js, `npm.cmd run verify:db`) are fine. Only the publishable Supabase key belongs in this project.
+
+- Admin access is enforced three times and all three must stay: the proxy (`src/proxy.ts`), the checks in server code (`requireStaff` and `requireAdmin` in `src/lib/admin/auth.ts`, called by every admin page and action), and the database's row-level security. Never rely on only one of them, and never skip the server-side check because the proxy exists.
+- Never use a Supabase secret or `service_role` key in application code, never trust `getSession()` for authorization (use `getUser()` or `getClaims()`), and never create a browser-side Supabase client for the admin area.

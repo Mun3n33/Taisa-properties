@@ -32,6 +32,17 @@ check("only published listings are visible", Boolean(listings.data?.every((row) 
 const plots = await supabase.from("development_plots").select("plot_number");
 check("public can read plots of published listings", !plots.error && plots.data.length === 11, plots.error?.message ?? `${plots.data?.length} rows`);
 
+// Staff profiles must be invisible to the public. If this table is missing, the CR-10 SQL has not been run.
+const profiles = await supabase.from("profiles").select("id");
+const profilesDenied =
+  profiles.error !== null && (profiles.error.code === "42501" || /permission denied/i.test(profiles.error.message));
+const profilesEmpty = profiles.error === null && profiles.data.length === 0;
+check(
+  "public cannot read staff profiles",
+  profilesDenied || profilesEmpty,
+  profiles.error?.message ?? `${profiles.data?.length} rows visible`,
+);
+
 const insert = await supabase.from("land_listings").insert({
   slug: "should-not-exist", kind: "parcel", title: "x", summary: "x", description: "x",
   county: "x", town: "x", category: "residential", size_acres: 1, price_kes: 1, parcel_status: "available",

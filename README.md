@@ -51,3 +51,16 @@ By default the site shows built-in sample listings and needs no setup. To read l
 3. Check the setup with `npm.cmd run verify:db`.
 
 To run the browser tests against sample data, set `$env:LISTINGS_SOURCE='sample'` first. Never put a secret key or the database password in the code, in `.env.example`, or in chat.
+
+## Admin area
+
+Staff sign in at `/admin/login`. Accounts are created by the site owner in the Supabase dashboard (public sign-up is switched off), and each account needs a row in the `profiles` table that gives it a role: `super_admin` or `admin` (can publish and unpublish listings) or `viewer` (read-only).
+
+To create the first super admin: add the user in the Supabase dashboard (Authentication, Users, Add user, tick Auto Confirm User), then run this in the SQL Editor with the real email:
+
+```sql
+insert into public.profiles (id, role, display_name)
+select id, 'super_admin', 'Your name' from auth.users where email = 'you@example.com';
+```
+
+Sign-in needs the Supabase settings in `.env.local`. Without them, `/admin/login` explains that sign-in is not set up.

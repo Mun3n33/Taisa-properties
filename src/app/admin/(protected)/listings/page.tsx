@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { Section } from "@/components/layout/section";
+import { ListingBadge } from "@/components/listings/listing-badge";
+import { requireStaff } from "@/lib/admin/auth";
+import { getAdminListings, type PublicationStatus } from "@/lib/admin/listings";
+import { KIND_LABELS } from "@/lib/listings/labels";
+import { setPublicationStatus } from "../../actions";
+
+export const metadata: Metadata = { title: "Manage listings" };
+
+const STATUS_LABELS: Record<PublicationStatus, string> = {
+  published: "Published",
+  draft: "Draft",
+  archived: "Archived",
+};
+
+const STATUS_TONES = { published: "available", draft: "neutral", archived: "sold" } as const;
+
+const MESSAGES: Record<string, string> = {
+  published: "Listing published. It is now visible to the public.",
+  draft: "Listing unpublished. It is now a draft, hidden from the public.",
+};
+
+const ERRORS: Record<string, string> = {
+  "not-saved": "The change was not saved. You may not have permission, or the listing no longer exists.",
+  invalid: "That request was not valid.",
+};
+
+export default async function AdminListingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const staff = await requireStaff();
+  const canEdit = staff.role !== "viewer";
+  const [listings, params] = await Promise.all([getAdminListings(), searchParams]);
+
+  const saved = typeof params.saved === "string" ? MESSAGES[params.saved] : undefined;
+  const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+
+  return (
+    <Section>
+      <Container>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Manage listings</h1>
+        <p className="mt-2 text-muted-foreground">
+          All listings, including drafts. {canEdit ? "Publishing or unpublishing changes what the public sees." : "Your account is read-only."}
+        </p>
+
+        {saved && (
+          <p role="status" className="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
+            {saved}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full min-w-[44rem] text-left text-sm">
+            <caption className="sr-only">All listings</caption>
+            <thead className="bg-muted text-muted-foreground">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">Listing</th>
+                <th scope="col" className="px-4 py-3 font-medium">Type</th>
+                <th scope="col" className="px-4 py-3 font-medium">Location</th>
+                <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                <th scope="col" className="px-4 py-3 font-medium">Updated</th>
+                <th scope="col" className="px-4 py-3 font-medium">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {listings.map((listing) => (
+                <tr key={listing.id}>
+                  <th scope="row" className="px-4 py-3 font-medium text-foreground">
+                    {listing.publicationStatus === "published" ? (
+                      <Link href={`/listings/${listing.slug}`} className="text-primary underline-offset-4 hover:underline">
+                        {listing.title}
+                      </Link>
+                    ) : (
+                      listing.title
+                    )}
+                    {listing.isSample && (
+                      <span className="ml-2 align-middle">
+                        <ListingBadge tone="sample">Sample</ListingBadge>
+                      </span>
+                    )}
+                  </th>
+                  <td className="px-4 py-3 text-foreground">{KIND_LABELS[listing.kind]}</td>
+                  <td className="px-4 py-3 text-foreground">
+                    {listing.town}, {listing.county}
+                  </td>
+                  <td className="px-4 py-3">
+                    <ListingBadge tone={STATUS_TONES[listing.publicationStatus]}>
+                      {STATUS_LABELS[listing.publicationStatus]}
+                    </ListingBadge>
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">{listing.updatedAt.slice(0, 10)}</td>
+                  <td className="px-4 py-3">
+                    {canEdit && listing.publicationStatus !== "archived" ? (
+                      <form action={setPublicationStatus}>
+                        <input type="hidden" name="id" value={listing.id} />
+                        <input
+                          type="hidden"
+                          name="status"
+                          value={listing.publicationStatus === "published" ? "draft" : "published"}
+                        />
+                        <button
+                          type="submit"
+                          aria-label={`${listing.publicationStatus === "published" ? "Unpublish" : "Publish"} ${listing.title}`}
+                          className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+                        >
+                          {listing.publicationStatus === "published" ? "Unpublish" : "Publish"}
+                        </button>
+                      </form>
+                    ) : (
+                      <span className="text-muted-foreground">{canEdit ? "None" : "Read-only"}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Container>
+    </Section>
+  );
+}
