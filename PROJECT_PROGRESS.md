@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-17
+Last updated: 2026-11-19
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -16,14 +16,14 @@ This file records verified project work, decisions, approvals, open items, and t
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, and `/listings/[slug]` |
-| Automated tests | 25 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
+| Automated tests | 30 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data |
-| Authentication | None |
+| Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell plus sample listings, readable from the database; no admin or authentication yet |
+| Product state | site shell, listings readable from the database, and a locked admin area (sign-in, dashboard, publish and unpublish); no listing editor yet |
 
 ## Status words and completion rule
 
@@ -53,6 +53,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-07: GitHub backup, Node policy and CI | Approved | Approved by Ryan, 2026-11-10 |
 | CR-08: Sample listings, browse page and listing details | Approved | Approved by Ryan, 2026-11-11 |
 | CR-09: Database (Supabase) and listings tables | Approved | Approved by Ryan, 2026-11-17 |
+| CR-10: Staff sign-in, roles and locked admin area | Approved | Approved by Ryan, 2026-11-19 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -237,6 +238,28 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-10 authentication and an admin area: Supabase Auth with `@supabase/ssr`, an admin role table, row-level security write policies for admins only, admin login, and a dashboard layout; verify current Supabase and Next.js 16 session guidance first.
 - Commits: `6a3ca58` archives the brief; `af2d2fa` adds the schema and seed; `cc6a511` connects the optional Supabase source; `73fb7ec`, `7ca234e`, and `66fe5fc` correct package diff and secret-scan details.
 
+### CR-10: Staff sign-in, roles and locked admin area
+- Phase / feature: Phase 3 authentication and administrative access controls; start of Phase 4 listing publishing
+- Status: Approved
+- What was implemented: Added Supabase staff roles and row-level security, an HttpOnly server session layer, Next.js proxy protection, server-side staff/admin checks, admin dashboard and listings pages, publish and unpublish actions, and admin Playwright coverage.
+- Files created: `docs/change-requests/CR-10.md`, `supabase/migrations/20261117000000_staff_roles_and_admin_policies.sql`, `src/lib/supabase/cookie-options.ts`, `src/lib/supabase/session.ts`, `src/proxy.ts`, `src/lib/admin/auth.ts`, `src/lib/admin/listings.ts`, `src/app/admin/actions.ts`, `src/components/admin/admin-bar.tsx`, `src/app/admin/layout.tsx`, `src/app/admin/(protected)/layout.tsx`, `src/app/admin/login/page.tsx`, `src/app/admin/(protected)/page.tsx`, `src/app/admin/(protected)/listings/page.tsx`, `tests/admin.spec.ts`.
+- Files modified: `scripts/verify-supabase.mjs`, `package.json`, `package-lock.json`, `README.md`, `AGENTS.md`.
+- Files deleted: none.
+- Dependencies added: `@supabase/ssr` `0.12.7` (exact).
+- Database changes: `20261117000000_staff_roles_and_admin_policies.sql`; staff_role type, profiles table, private role-check functions, admin write policies on listings and plots, applied by Ryan in the SQL Editor; first super admin created by Ryan in the SQL Editor.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 30 tests in sample mode and 30 tests in database mode; `npm.cmd run verify:db` reported ALL PASS with 9 checks; `npm.cmd audit` reported 0 vulnerabilities; GitHub Actions reported 29 passed and 1 skipped.
+- Known issues: Real admin sign-in, role accounts, incognito publishing and HttpOnly cookies require Ryan's browser checks; MFA, an audit log, listing editors and account management are not implemented.
+- Approval: Approved by Ryan, 2026-11-19
+- Recommended next: CR-11 listing create and edit forms, an audit log of admin changes, and delete or archive.
+- Commits: `11db6b1` archives the brief; `ea098a7` adds staff roles and SQL policies; `670871f` adds staff sign-in and the admin area; `a5f3cd9` adds admin tests.
+
+### Other changes found by the CR-10 audit
+- Status: Verified; approval not recorded in this log
+- Commits:
+  - `c67baf3` - `docs: remove repository URL example` - changed `docs/change-requests/CR-07.md`.
+  - `3f42fd5` - `docs: add current issue report` - changed `report.md`.
+  - `187e8bf` - `feat: add responsive mobile navigation` - changed `src/components/layout/main-nav.tsx` and `tests/site-layout.spec.ts`.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -250,6 +273,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 | `@types/react` | `^19` | React type definitions | `3582f15` | Dev dependency |
 | `@types/react-dom` | `^19` | React DOM type definitions | `3582f15` | Dev dependency |
 | `@supabase/supabase-js` | `2.118.0` | Supabase client library; reads listings | `cc6a511` | Pinned exactly because the newest release was under two weeks old when chosen |
+| `@supabase/ssr` | `0.12.7` | Supabase sign-in sessions for server code | `670871f` | Pinned exactly; peer supabase-js ^2.114.0 |
 | `eslint` | `^9` | JavaScript and TypeScript linting | `3582f15` | Dev dependency |
 | `eslint-config-next` | `16.4.5` | Next.js ESLint rules | `3582f15` | Dev dependency |
 | `tailwindcss` | `^4` | Utility-first CSS framework | `3582f15` | Installed `4.3.4` |
@@ -298,6 +322,14 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-28 | Public (anonymous and signed-in) users get read-only access to published rows through row-level security. Explicit grants are included because Supabase stopped exposing new tables automatically. No write policies exist yet; admin writes arrive with authentication. | CR-09 | CR-10 |
 | D-29 | Only the publishable key is used in application code. Secret keys and the database password never enter the repository, a file, a report or a chat. `.env.local` is gitignored; `.env.example` documents the names. | CR-09 | Authentication |
 | D-30 | `LISTINGS_SOURCE=supabase` reads the database; anything else uses the sample data. CI and the default configuration use sample data, so builds do not depend on the database. | CR-09 | If the data-source configuration changes |
+| D-31 | Staff sign in with Supabase Auth (email and password). Accounts are invite-only: public sign-up is switched off in the Supabase dashboard, and the owner creates each account there. | CR-10 | Authentication |
+| D-32 | What a person may do comes from the `profiles` table (`super_admin`, `admin`, `viewer`), never from anything the user can edit. Roles are changed only in the SQL Editor. Even if sign-up were switched on, a new account has no profile and so sees only published listings. | CR-10 | Authentication |
+| D-33 | Admin access is enforced three times: the proxy (`src/proxy.ts`), server-side checks on every page and action (`requireStaff`, `requireAdmin` in `src/lib/admin/auth.ts`), and database row-level security. Never rely on only one. | CR-10 | If authentication changes |
+| D-34 | Sign-in cookies are HttpOnly, SameSite=Lax, and Secure in production; only server code touches them (there is no browser-side Supabase client). | CR-10 | Authentication |
+| D-35 | The proxy uses `getClaims()`; pages and actions use `getUser()`, which asks the Auth server so a removed account is refused immediately. `getSession()` is never trusted. | CR-10 | Authentication |
+| D-36 | `@supabase/ssr` is pinned exactly at 0.12.7. Next.js 16 uses `src/proxy.ts` (formerly middleware). | CR-10 | If dependencies or Next.js change |
+| D-37 | Everything under `/admin` is hidden from search engines and not linked from the public site. | CR-10 | If the admin area changes |
+| D-38 | Only publish and unpublish write data in CR-10. Each write action validates its input and treats the database as the final authority. | CR-10 | CR-11 |
 
 ## Open items
 
@@ -314,7 +346,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-09 | Dark mode not provided | The current design is light only | Add a dark token set if dark mode is wanted | Future design work |
 | OI-10 | Logo and icons are placeholders | They must be replaced with real brand assets; the apple icon has transparent corners, which iOS shows as black | Replace when real brand assets are available | Future brand work |
 | OI-11 | Inter uses `next/font/google` | Builds need network access to fetch the Inter font | Consider self-hosting if offline builds are ever required | Deployment planning |
-| OI-12 | There is no mobile menu | The navigation is an inline list that wraps | Add a menu when there are more than about four links or the links no longer fit | Future navigation work |
+| OI-12 | There is no mobile menu | Resolved by `187e8bf`: the navigation now includes a responsive mobile menu | No further action | Resolved by `187e8bf` |
 | OI-13 | Footer contact details are a placeholder | Real contact details and legal pages are not available | Add them when available | Future content work |
 | OI-14 | There is no remote repository, so the project has no off-machine backup | The project has no off-machine backup | Resolved by CR-07: private remote backup is configured and `main` plus working branches are pushed | CR-07 |
 | OI-15 | GitHub Actions are pinned to major version tags, not commit hashes | Supply-chain changes can occur within a major tag | Consider hash pinning and Dependabot later | Future infrastructure work |
@@ -329,6 +361,12 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-24 | There is no friendly error page if the database is unreachable | Visitors see the default error page | Add a database-unavailable error state | CR-10 or later |
 | OI-25 | All listings are loaded and filtered in memory | Large inventories need database-side filtering and pagination | Move filtering and pagination into the database as inventory grows | Phase 3 continuation |
 | OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Add a database-mode job against a dedicated test project later | CI maintenance |
+| OI-27 | Multi-factor authentication is not enabled for admin accounts | Admin account compromise could have a larger impact | Enable MFA before real inventory or customer data | Before real inventory |
+| OI-28 | There is no audit log of admin actions | Publication changes cannot be attributed historically | Add an audit log | CR-11 |
+| OI-29 | No listing create or edit forms yet | Publish and unpublish are the only writes | Add listing create and edit forms | CR-11 |
+| OI-30 | Signing in as a real admin is checked by hand | Automated tests cover only locked and signed-out behaviour | Complete real-account browser checks | Approval verification |
+| OI-31 | Disabling public sign-up is a dashboard setting, not code | Sign-up could be enabled again in dashboard settings | Re-check it after Supabase changes; review password rules and session lifetime | Ongoing |
+| OI-32 | Staff accounts and roles are managed only in the SQL Editor | Account administration is manual and not self-service | Add an account-management screen | Future administration work |
 
 ## Roadmap status
 
@@ -347,9 +385,12 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 3, Database and authentication | Create database migrations | Approved via CR-09 |
 | Phase 3, Database and authentication | Build listing tables | Approved via CR-09 |
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
-| Phase 3, Database and authentication | Configure authentication | Planned |
-| Phase 3, Database and authentication | Add administrative access controls | Planned |
+| Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
+| Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
 | Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
+| Phase 4, Listing management | Admin login | Approved via CR-10 |
+| Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
+| Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
 | Phase 6, Customer enquiries and CRM | Enquiries, profiles, pipeline, notes, visits, WhatsApp | Planned |
 | Phase 7, LandGuide chatbot | Widget, guided search, matching, enquiry capture, escalation | Planned |
@@ -405,9 +446,10 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-10:** Authentication and an admin area: Supabase Auth with `@supabase/ssr`, an admin role table, row-level security write policies for admins only, admin login, and a dashboard layout; verify current Supabase and Next.js 16 session guidance first.
-2. **Listing management:** Create, edit, publish and unpublish listings.
-3. **Images, then maps:** Continue with Phases 4 and 5.
+1. **CR-11:** Listing create and edit forms (with validation), an audit log of admin changes, and delete or archive.
+2. **Image uploads:** Supabase Storage.
+3. **Customer records:** Enquiry form and customer records (Phase 6), then maps (Phase 5).
+4. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
 
 Seed data is temporary and must never be presented as real inventory.
 

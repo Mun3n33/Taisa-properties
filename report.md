@@ -1,48 +1,47 @@
-# Taisa Properties Status and Issue Report
+# Taisa Properties CR-10 Final Report
 
-**Date:** 2026-11-11  
-**Branch:** `main`  
-**Commit:** `c67baf3`  
-**Preview:** http://localhost:3000/listings
+**Date:** 2026-11-19
+**Branch:** `main`
+**Status:** Finalize complete
+
+## Issue review
+
+No source-code issue was reproduced in the Supabase proxy or auth implementation. Supabase cookie objects and Next.js proxy behavior preserve the expected cookie attributes in the supplied test. Therefore [src/proxy.ts](src/proxy.ts) was kept exactly as supplied and was not edited.
 
 ## Verification
 
-- `npm.cmd run check`: passed.
-- `npm.cmd run test:e2e`: passed, 23 tests.
-- `npm.cmd audit --audit-level=high`: 0 vulnerabilities.
-- Build routes: `/`, `/_not-found`, `/listings`, and `/listings/[slug]`.
-- Working tree: clean and synchronized with `origin/main`.
-- Phone-width listing and details checks: passed.
-- Sample listings are visibly labelled and sample pages use `noindex`.
+- CR-10 preconditions passed.
+- V1: exactly the 20 expected files changed.
+- V2: package change is one dependency line; `AGENTS.md` only grew.
+- V3: secret and unsafe-pattern scans passed.
+- V4: every protected admin page and action performs its own authorization check.
+- V5: sample mode build passed and 30 Playwright tests passed.
+- V6: database mode `verify:db` passed all 9 checks and 30 Playwright tests passed.
+- V7: `feat/admin` is present on the remote and no agent refs were reported.
+- V8: GitHub Actions succeeded with 29 passed and 1 skipped.
+- Security audit: 0 vulnerabilities.
 
-## Fixes applied
+## Implemented
 
-No application defects were reproduced during the post-finalization check, so no source-code fix was necessary.
+- Supabase staff roles and profiles.
+- Database row-level-security policies for staff and admin writes.
+- Invite-only email/password staff sign-in.
+- HttpOnly server-side session handling.
+- Proxy, page, and server-action authorization.
+- Admin dashboard and listing publish/unpublish screens.
+- Hidden `/admin` routes.
 
-The earlier documentation blocker was fixed in `docs/change-requests/CR-07.md` by removing its example GitHub URL. The URL check now passes.
+## Remaining open items
 
-## Remaining issues
+- Multi-factor authentication for staff.
+- Admin action audit logging.
+- Listing create, edit, archive, and delete workflows.
+- Real-account browser verification for sign-in and role behavior.
+- Public sign-up setting and password/session policy review.
+- Staff account management outside the SQL Editor.
+- Listing and plot pagination, database-side filtering, and database-mode CI.
+- MFA and real backups before customer data or real inventory.
 
-### Product and content
+## Next step
 
-1. Listings are still sample data; there is no database or real availability.
-2. Currency, acres, square metres, and Kenyan locations are assumptions awaiting business confirmation.
-3. Listing images, footer contact details, and landing-page copy are placeholders.
-4. There are no enquiry forms, authentication, CRM, maps, chatbot, or analytics.
-
-### Infrastructure
-
-5. There is no pagination; this is acceptable for six samples but needed for real inventory.
-6. CI does not upload Playwright reports or screenshots when a browser test fails.
-7. GitHub Actions use major version tags rather than commit hashes.
-8. Branch protection is not enabled.
-9. Inter is fetched through `next/font/google`, so offline builds may need self-hosted fonts.
-10. The temporary `minimatch` override should be revisited after an upstream compatible fix.
-
-These remaining items require product decisions, external account/repository administration, new infrastructure, or a separately approved feature. They were not changed during this issue check.
-
-## Recommended next work
-
-1. CR-09: create the Phase 3 database and switch listing queries from sample data to database queries.
-2. Confirm currency, units, locations, and real listing content.
-3. Add admin listing management, images, and later maps.
+CR-11: listing create and edit forms, an audit log of admin changes, and delete or archive workflows.
