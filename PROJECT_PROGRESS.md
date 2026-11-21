@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-19
+Last updated: 2026-11-22
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -54,6 +54,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-08: Sample listings, browse page and listing details | Approved | Approved by Ryan, 2026-11-11 |
 | CR-09: Database (Supabase) and listings tables | Approved | Approved by Ryan, 2026-11-17 |
 | CR-10: Staff sign-in, roles and locked admin area | Approved | Approved by Ryan, 2026-11-19 |
+| Post-CR-10: ESLint ignores Playwright output | Approved | Approved by Ryan, 2026-11-22 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -259,6 +260,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
   - `c67baf3` - `docs: remove repository URL example` - changed `docs/change-requests/CR-07.md`.
   - `3f42fd5` - `docs: add current issue report` - changed `report.md`.
   - `187e8bf` - `feat: add responsive mobile navigation` - changed `src/components/layout/main-nav.tsx` and `tests/site-layout.spec.ts`.
+
+### Post-CR-10 fix: ESLint ignores Playwright output
+- Phase / feature: Maintenance
+- Status: Approved
+- What was implemented: ESLint now ignores `test-results/**` and `playwright-report/**`, so lint no longer fails on generated Playwright folders.
+- Files created: none.
+- Files modified: `eslint.config.mjs`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed; Playwright passed 30 tests; `npm.cmd audit --omit=dev` reported 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS.
+- Known issues: Local Playwright tests read the live Supabase data when `LISTINGS_SOURCE=supabase`, so they fail if a sample listing is unpublished or deleted. This happened on 2026-11-22 (`sample-development-b` was no longer public) and was fixed in the SQL Editor.
+- Approval: Approved by Ryan, 2026-11-22
+- Recommended next: CR-11 (create a listing as a draft).
+- Commits: `664f909`, and the docs commit that records this approval.
 
 ## Dependencies
 
