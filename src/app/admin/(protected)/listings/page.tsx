@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ButtonLink } from "@/components/common/button-link";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ListingBadge } from "@/components/listings/listing-badge";
 import { requireStaff } from "@/lib/admin/auth";
 import { getAdminListings, type PublicationStatus } from "@/lib/admin/listings";
+import { lookupMessage } from "@/lib/admin/lookup";
 import { KIND_LABELS } from "@/lib/listings/labels";
 import { setPublicationStatus } from "../../actions";
 
@@ -21,6 +23,7 @@ const STATUS_TONES = { published: "available", draft: "neutral", archived: "sold
 const MESSAGES: Record<string, string> = {
   published: "Listing published. It is now visible to the public.",
   draft: "Listing unpublished. It is now a draft, hidden from the public.",
+  created: "Listing saved as a draft. Publish it from this list when it is ready.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -37,8 +40,8 @@ export default async function AdminListingsPage({
   const canEdit = staff.role !== "viewer";
   const [listings, params] = await Promise.all([getAdminListings(), searchParams]);
 
-  const saved = typeof params.saved === "string" ? MESSAGES[params.saved] : undefined;
-  const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  const saved = lookupMessage(MESSAGES, params.saved);
+  const error = lookupMessage(ERRORS, params.error);
 
   return (
     <Section>
@@ -47,6 +50,11 @@ export default async function AdminListingsPage({
         <p className="mt-2 text-muted-foreground">
           All listings, including drafts. {canEdit ? "Publishing or unpublishing changes what the public sees." : "Your account is read-only."}
         </p>
+        {canEdit && (
+          <div className="mt-4">
+            <ButtonLink href="/admin/listings/new">Add listing</ButtonLink>
+          </div>
+        )}
 
         {saved && (
           <p role="status" className="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
