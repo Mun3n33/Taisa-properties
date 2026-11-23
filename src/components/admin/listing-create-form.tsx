@@ -307,9 +307,9 @@ export function ListingCreateForm() {
         </div>
       )}
 
-      {state.notice && (
-        <p role="status" className="rounded-xl border border-border bg-accent-soft px-4 py-3 text-sm text-accent-soft-foreground">
-          {state.notice}
+      {state.formError && (
+        <p role="alert" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground">
+          Error: {state.formError}
         </p>
       )}
 
@@ -321,7 +321,7 @@ export function ListingCreateForm() {
           disabled={pending}
           className="rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
-          {pending ? "Checking…" : "Check details"}
+          {pending ? "Saving…" : "Save as draft"}
         </button>
         <Link href="/admin/listings" className="text-sm font-medium text-primary underline underline-offset-4">
           Cancel
