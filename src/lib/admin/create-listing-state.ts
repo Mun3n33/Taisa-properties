@@ -11,13 +11,14 @@ export type CreateListingState = {
   values: ListingFormValues;
   // One message per field that needs fixing.
   errors: ListingFormErrors;
-  // A message shown above the form that is not about one field.
-  notice: string | null;
+  // A message about the whole form, for example "could not save". Null when all is well.
+  // (When saving works, the person is sent to the listings page instead.)
+  formError: string | null;
 };
 
 export const INITIAL_CREATE_LISTING_STATE: CreateListingState = {
   attempt: 0,
   values: EMPTY_LISTING_FORM,
   errors: {},
-  notice: null,
+  formError: null,
 };
