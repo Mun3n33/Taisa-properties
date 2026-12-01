@@ -13,9 +13,12 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev",
-    env: { LISTINGS_SOURCE: "sample" },
+    // Tests use sample listings by default. To test against the database, set
+    // E2E_LISTINGS_SOURCE=supabase in your terminal first (see README or notes).
+    env: { LISTINGS_SOURCE: process.env.E2E_LISTINGS_SOURCE ?? "sample" },
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    // Always start a fresh server so the setting above is guaranteed to apply.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
