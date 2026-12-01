@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-11-22
+Last updated: 2026-12-01
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -55,6 +55,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-09: Database (Supabase) and listings tables | Approved | Approved by Ryan, 2026-11-17 |
 | CR-10: Staff sign-in, roles and locked admin area | Approved | Approved by Ryan, 2026-11-19 |
 | Post-CR-10: ESLint ignores Playwright output | Approved | Approved by Ryan, 2026-11-22 |
+| CR-11: Create a listing as a draft | Approved | Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -275,6 +276,20 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Approval: Approved by Ryan, 2026-11-22
 - Recommended next: CR-11 (create a listing as a draft).
 - Commits: `664f909`, and the docs commit that records this approval.
+
+### CR-11: Create a listing as a draft
+- Phase / feature: Phase 4, listing management
+- Status: Approved
+- What was implemented: Added an admin-only listing creation page, shared server-side validation, title-based slug generation with collision suffixes, and a server action that saves new listings as drafts.
+- Files created: `docs/change-requests/CR-11.md`, `src/lib/admin/listing-form.ts`, `src/lib/admin/create-listing-state.ts`, `src/lib/admin/listing-row.ts`, `src/lib/admin/lookup.ts`, `src/components/admin/listing-create-form.tsx`, `src/app/admin/(protected)/listings/new/page.tsx`, `src/app/admin/listing-actions.ts`, `tests/listing-form.spec.ts`, `tests/listing-save.spec.ts`, `tests/admin-listing-form.spec.ts`.
+- Files modified: `src/app/admin/(protected)/listings/page.tsx`.
+- Dependencies added: none.
+- Database changes: none; the existing insert policy and constraints are used. New listings are always drafts and are never sample data.
+- Tests performed: On 2026-12-01, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` reported 0 vulnerabilities, and `git diff --check` passed. Live signed-in admin creation and Supabase database verification were not run in this validation session.
+- Known issues: Developments have no plots until plot management exists. Editing, audit logging, images, archive/delete and plot management remain out of scope.
+- Approval: Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge.
+- Recommended next: CR-12, audit logging, followed by listing editing (CR-13) and archive/delete workflows (CR-14).
+- Commits: `feat/listing-create`, 10 commits ahead of `main` before merge.
 
 ## Dependencies
 
