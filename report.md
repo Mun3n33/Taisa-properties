@@ -52,8 +52,8 @@ CR-11: listing create and edit forms, an audit log of admin changes, and delete 
 
 **As of:** 2026-12-01
 **Project:** Taisa Properties
-**Current branch:** `feat/listing-create` (tracking `origin/feat/listing-create`)
-**Overall status:** Early development; public listing and admin foundations are implemented. CR-11 listing creation is approved on its feature branch and is being prepared for fast-forward merge. There is no production deployment.
+**Current local branch:** `main`
+**Overall status:** Early development; public listing and admin foundations are implemented. CR-11 listing creation has been approved and fast-forwarded into local `main`. There is no production deployment.
 
 This section supplements the historical CR-10 report above. The approved-project history and open-item register are in [PROJECT_PROGRESS.md](./PROJECT_PROGRESS.md), updated 2026-12-01.
 
@@ -61,7 +61,7 @@ This section supplements the historical CR-10 report above. The approved-project
 
 The project is a Next.js property-discovery site with public home and listing pages, sample inventory, an optional Supabase/PostgreSQL listing source, and an invite-only staff admin area. Public browsing, database schema and connection, staff authentication, and publish/unpublish workflows have been approved in earlier change requests.
 
-The `feat/listing-create` branch contains CR-11 work to let administrators create listings as drafts. It was 10 commits ahead of `main` before this merge. Ryan explicitly replied `APPROVED` on 2026-12-01, and the approval has been recorded in the progress log on the feature branch before merging.
+The `feat/listing-create` branch contained CR-11 work to let administrators create listings as drafts. Ryan explicitly replied `APPROVED` on 2026-12-01, and the approval was recorded in the progress log on the feature branch before the fast-forward merge to local `main`. The local merge commit is `ff2a4cc`.
 
 ## Product and technical state
 
@@ -90,9 +90,9 @@ The `feat/listing-create` branch contains CR-11 work to let administrators creat
 
 The progress log records these milestones and their approvals. It also records assumptions and unresolved work; see the linked log rather than treating seed data or placeholders as real company inventory.
 
-## Current branch: CR-11 listing creation
+## CR-11 listing creation and local merge
 
-The feature branch contains 10 commits beyond `main` and changes 12 files relative to the branch point. The current implementation includes:
+Before merging, the feature branch contained 10 commits beyond the local `main` and changed 12 files relative to the branch point. The merged implementation includes:
 
 - An admin-only `/admin/listings/new` page and listing form.
 - Server-side field validation, numeric parsing, and slug generation with collision suffixes.
@@ -103,7 +103,7 @@ The feature branch contains 10 commits beyond `main` and changes 12 files relati
 
 Editing, audit logging, archiving/deleting, images, plots and maps are outside CR-11. The CR-11 brief lists audit logging as CR-12, editing as CR-13, and archive/delete as CR-14.
 
-At the time this report was prepared, four worktree files were pending commit: this report, the approval record in `PROJECT_PROGRESS.md`, and two validation fixes:
+The local fast-forward brought in commit `ff2a4cc`, which records the approval, test results and project report and includes two validation fixes:
 
 - [playwright.config.ts](./playwright.config.ts) forces the Playwright web server to use sample listings, so browser tests do not depend on a developer's local Supabase setting or network access.
 - [package-lock.json](./package-lock.json) updates transitive `cross-spawn` from 7.0.6 to 7.1.2 after npm audit identified a critical Windows command-injection advisory.
@@ -133,12 +133,11 @@ The first E2E run had 12 failures because the local app selected the Supabase so
 
 ## Recommended next actions
 
-1. Complete the approved fast-forward merge of `feat/listing-create` into `main`.
-2. Keep live signed-in admin creation and Supabase database verification as manual follow-ups; they were not run in this validation session.
-3. Continue with the roadmap: audit logging (CR-12), listing editing (CR-13), then archive/delete (CR-14); complete each as a separately scoped and tested change.
-4. Before real inventory or customer data, address MFA, backups, real-account verification, database-mode CI, and operational policies.
-5. Confirm business content and select hosting, storage, mapping, and communication services before depending on them.
+1. Keep live signed-in admin creation and Supabase database verification as manual follow-ups; they were not run in this validation session.
+2. Continue with the roadmap: audit logging (CR-12), listing editing (CR-13), then archive/delete (CR-14); complete each as a separately scoped and tested change.
+3. Before real inventory or customer data, address MFA, backups, real-account verification, database-mode CI, and operational policies.
+4. Confirm business content and select hosting, storage, mapping, and communication services before depending on them.
 
 ## Merge and approval status
 
-Ryan's explicit `APPROVED` reply was recorded in the progress log on `feat/listing-create`. The branch is being committed and fast-forwarded to `main` as requested; the final merge result will be recorded below after completion.
+The approved feature branch was fast-forwarded into local `main` on 2026-12-01. The remote `origin/main` already contains PR #1, which merged the original CR-11 feature commits (`ef3fc36`); the local `main` is therefore divergent from `origin/main`. The current local changes have not been pushed. No rebase or non-fast-forward merge was attempted.

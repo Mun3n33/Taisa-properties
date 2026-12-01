@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` |
-| Approved baseline | `main` (includes CR-08); `chore/foundation-hardening` remains at `6240085` |
+| Branch | `main` (local; CR-11 fast-forwarded from `feat/listing-create`) |
+| Approved baseline | Local `main` includes CR-11; `origin/main` already contains PR #1 but not the local verification/report commit |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -23,7 +23,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, and a locked admin area (sign-in, dashboard, publish and unpublish); no listing editor yet |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, and draft listing creation; listing editing is not implemented |
 
 ## Status words and completion rule
 
@@ -394,7 +394,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Add a database-mode job against a dedicated test project later | CI maintenance |
 | OI-27 | Multi-factor authentication is not enabled for admin accounts | Admin account compromise could have a larger impact | Enable MFA before real inventory or customer data | Before real inventory |
 | OI-28 | There is no audit log of admin actions | Publication changes cannot be attributed historically | Add an audit log | CR-11 |
-| OI-29 | No listing create or edit forms yet | Publish and unpublish are the only writes | Add listing create and edit forms | CR-11 |
+| OI-29 | No listing edit form yet | New listings can be created as drafts, but existing listings cannot be edited | Add listing editing | CR-13 |
 | OI-30 | Signing in as a real admin is checked by hand | Automated tests cover only locked and signed-out behaviour | Complete real-account browser checks | Approval verification |
 | OI-31 | Disabling public sign-up is a dashboard setting, not code | Sign-up could be enabled again in dashboard settings | Re-check it after Supabase changes; review password rules and session lifetime | Ongoing |
 | OI-32 | Staff accounts and roles are managed only in the SQL Editor | Account administration is manual and not self-service | Add an account-management screen | Future administration work |
@@ -418,7 +418,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | Planned |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing and draft creation approved; editing, images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -477,10 +477,11 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-11:** Listing create and edit forms (with validation), an audit log of admin changes, and delete or archive.
-2. **Image uploads:** Supabase Storage.
-3. **Customer records:** Enquiry form and customer records (Phase 6), then maps (Phase 5).
-4. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
+1. **CR-12:** Audit logging of administrator actions.
+2. **CR-13:** Listing editing, followed by **CR-14:** archive or delete workflows.
+3. **Image uploads:** Supabase Storage.
+4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
+5. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
 
 Seed data is temporary and must never be presented as real inventory.
 
