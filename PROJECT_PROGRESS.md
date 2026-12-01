@@ -9,14 +9,14 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (local; CR-11 fast-forwarded from `feat/listing-create`) |
-| Approved baseline | Local `main` includes CR-11; `origin/main` already contains PR #1 but not the local verification/report commit |
+| Branch | `main` (CR-11 and the end-to-end test fix merged with `--ff-only`) |
+| Approved baseline | `main` includes CR-11 and the end-to-end test fix; in sync with `origin/main` on 2026-12-01 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
-| Routes | `/`, `/_not-found`, `/listings`, and `/listings/[slug]` |
-| Automated tests | 30 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, and phone-width overflow |
+| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new` (plus the generated icon routes) |
+| Automated tests | 49 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and signed-out access to the add-listing page; they use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
@@ -56,6 +56,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-10: Staff sign-in, roles and locked admin area | Approved | Approved by Ryan, 2026-11-19 |
 | Post-CR-10: ESLint ignores Playwright output | Approved | Approved by Ryan, 2026-11-22 |
 | CR-11: Create a listing as a draft | Approved | Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge |
+| Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -282,7 +283,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Status: Approved
 - What was implemented: Added an admin-only listing creation page, shared server-side validation, title-based slug generation with collision suffixes, and a server action that saves new listings as drafts.
 - Files created: `docs/change-requests/CR-11.md`, `src/lib/admin/listing-form.ts`, `src/lib/admin/create-listing-state.ts`, `src/lib/admin/listing-row.ts`, `src/lib/admin/lookup.ts`, `src/components/admin/listing-create-form.tsx`, `src/app/admin/(protected)/listings/new/page.tsx`, `src/app/admin/listing-actions.ts`, `tests/listing-form.spec.ts`, `tests/listing-save.spec.ts`, `tests/admin-listing-form.spec.ts`.
-- Files modified: `src/app/admin/(protected)/listings/page.tsx`.
+- Files modified: `src/app/admin/(protected)/listings/page.tsx`, `playwright.config.ts` (forces sample data in tests), `package-lock.json` (transitive `cross-spawn` 7.0.6 to 7.1.2 after an audit advisory; no direct dependency added), `PROJECT_PROGRESS.md`, `report.md`.
 - Dependencies added: none.
 - Database changes: none; the existing insert policy and constraints are used. New listings are always drafts and are never sample data.
 - Tests performed: On 2026-12-01, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` reported 0 vulnerabilities, and `git diff --check` passed. Live signed-in admin creation and Supabase database verification were not run in this validation session.
@@ -290,6 +291,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Approval: Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge.
 - Recommended next: CR-12, audit logging, followed by listing editing (CR-13) and archive/delete workflows (CR-14).
 - Commits: `feat/listing-create`, 10 commits ahead of `main` before merge.
+
+### Post-CR-11 fix: end-to-end tests work with the database and real listings
+- Phase / feature: Maintenance
+- Status: Approved
+- What was implemented: Playwright runs on sample data by default and against the database when `E2E_LISTINGS_SOURCE=supabase` is set; it now always starts its own server so the setting always applies. The browse tests and `verify:db` count only sample listings, so real listings no longer break them.
+- Files created: none.
+- Files modified: `playwright.config.ts`, `scripts/verify-supabase.mjs`, `tests/listings.spec.ts`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed (as reported by Ryan): `npm.cmd run check` passed; Playwright passed 49 of 49 in sample mode and in database mode.
+- Known issues: Before this fix, 2 browse tests and one `verify:db` check failed because a published real listing (`chuka`) existed in the database. In database mode the tests only prove that real listings do not break the sample checks; they do not test real listings. The `verify:db` plots check still expects exactly 11 plots and will fail once a real development has plots. CI still uses sample data (OI-26).
+- Approval: Approved by Ryan, 2026-12-01
+- Recommended next: CR-12a (audit table and triggers).
+- Commits: three commits on `fix/e2e-database-mode` (`8e3eea2`, `602a219`, `177f75c`) plus a docs commit.
 
 ## Dependencies
 
@@ -361,6 +377,8 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-36 | `@supabase/ssr` is pinned exactly at 0.12.7. Next.js 16 uses `src/proxy.ts` (formerly middleware). | CR-10 | If dependencies or Next.js change |
 | D-37 | Everything under `/admin` is hidden from search engines and not linked from the public site. | CR-10 | If the admin area changes |
 | D-38 | Only publish and unpublish write data in CR-10. Each write action validates its input and treats the database as the final authority. | CR-10 | CR-11 |
+| D-39 | Merge policy: merge locally with `git merge --ff-only`, then `git push origin main`. Do not use the GitHub merge button; it creates merge commits that make local and remote `main` diverge (as happened with PR #1). Push the branch first so CI runs before merging. | Divergence found in the 2026-12-01 audit | If the repository workflow changes |
+| D-40 | End-to-end tests use sample data by default. To run them against the database, set `$env:E2E_LISTINGS_SOURCE = "supabase"` in PowerShell, run `npm.cmd run test:e2e`, then run `Remove-Item Env:E2E_LISTINGS_SOURCE`. Stop any running `npm run dev` first. Browse tests count only listings carrying the "Sample listing" badge. | Post-CR-11 fix | When a dedicated test database exists (OI-26) |
 
 ## Open items
 
@@ -391,9 +409,9 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-23 | Supabase has no Africa region | Network latency is a trade-off | Place the web host in the same region as the database | Deployment planning |
 | OI-24 | There is no friendly error page if the database is unreachable | Visitors see the default error page | Add a database-unavailable error state | CR-10 or later |
 | OI-25 | All listings are loaded and filtered in memory | Large inventories need database-side filtering and pagination | Move filtering and pagination into the database as inventory grows | Phase 3 continuation |
-| OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Add a database-mode job against a dedicated test project later | CI maintenance |
+| OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Local database-mode runs exist (D-40); add a CI database job against a dedicated test project later | CI maintenance |
 | OI-27 | Multi-factor authentication is not enabled for admin accounts | Admin account compromise could have a larger impact | Enable MFA before real inventory or customer data | Before real inventory |
-| OI-28 | There is no audit log of admin actions | Publication changes cannot be attributed historically | Add an audit log | CR-11 |
+| OI-28 | There is no audit log of admin actions | Publication changes cannot be attributed historically | Add an audit log | CR-12 |
 | OI-29 | No listing edit form yet | New listings can be created as drafts, but existing listings cannot be edited | Add listing editing | CR-13 |
 | OI-30 | Signing in as a real admin is checked by hand | Automated tests cover only locked and signed-out behaviour | Complete real-account browser checks | Approval verification |
 | OI-31 | Disabling public sign-up is a dashboard setting, not code | Sign-up could be enabled again in dashboard settings | Re-check it after Supabase changes; review password rules and session lifetime | Ongoing |
@@ -477,7 +495,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-12:** Audit logging of administrator actions.
+1. **CR-12a:** `audit_logs` table and database triggers, then **CR-12b:** a read-only audit page for super admins.
 2. **CR-13:** Listing editing, followed by **CR-14:** archive or delete workflows.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
