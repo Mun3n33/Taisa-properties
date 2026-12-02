@@ -9,15 +9,15 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-12a merged with `--ff-only`) |
-| Approved baseline | `main` includes CR-12a (audit log); in sync with `origin/main` on 2026-12-02 |
+| Branch | `main` (CR-12a and the minimatch audit fix merged with `--ff-only`) |
+| Approved baseline | `main` includes CR-12a (audit log) and the minimatch audit fix; in sync with `origin/main` on 2026-12-02 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new` (plus the generated icon routes) |
 | Automated tests | 49 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and signed-out access to the add-listing page; they use sample data by default (see D-40 to run them against the database) |
-| Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
+| Security audit | `npm audit` reported 0 vulnerabilities after the minimatch pin on 2026-12-02; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
@@ -58,6 +58,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-11: Create a listing as a draft | Approved | Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge |
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
+| Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -323,6 +324,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-12b (a read-only audit page for super admins).
 - Commits: `ea4672b` adds the migration; `76903dd` adds the verify checks; plus a docs commit.
 
+### Post-CR-12a fix: pin the minimatch override to 11.0.9
+- Phase / feature: Maintenance
+- Status: Approved
+- What was implemented: The temporary `minimatch` override under `@typescript-eslint/typescript-estree` changed from `^11.0.5` to the exact version `11.0.9`. New advisories published by 2026-12-02 covered minimatch 7.4.0 to 11.0.7, the lockfile was in that range, and the CI audit step turned red. 11.0.9 audits clean and is more than two weeks old; the loose range would have resolved to 11.0.10, published two days earlier.
+- Files created: none.
+- Files modified: `package.json`, `package-lock.json`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none (transitive `minimatch` moved to 11.0.9).
+- Database changes: none.
+- Tests performed: Agent: `npm audit` on candidate versions 11.0.7 to 11.0.10 and a scratch-project simulation of the override. Ryan (approval reply; outputs were not pasted into the chat): `npm.cmd audit`, `npm.cmd run check`, Playwright and CI on `fix/minimatch-audit` matched the expected results.
+- Known issues: An exact pin does not pick up future patches (OI-04). The CI run on `feat/audit-log` stays red because of this advisory; that branch is not merged on its own.
+- Approval: Approved by Ryan, 2026-12-02
+- Recommended next: CR-12b (a read-only audit page for super admins).
+- Commits: one fix commit on `fix/minimatch-audit`, plus a docs commit.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -347,12 +363,12 @@ Override:
 ```json
 {
   "@typescript-eslint/typescript-estree": {
-    "minimatch": "^11.0.5"
+    "minimatch": "11.0.9"
   }
 }
 ```
 
-Reason: temporary security workaround; revisit when `typescript-eslint` ships a compatible patched release.
+Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 after new minimatch advisories; revisit when `typescript-eslint` is upgraded (8.73.0 and later depend on minimatch ^11.0.1).
 
 ## Decisions
 
@@ -363,7 +379,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-03 | `main` is the approved baseline; use `feat/`, `chore/`, and `docs/` branches with `--ff-only` merges | Established by CR-03 and CR-04 workflow | If the workflow is explicitly changed |
 | D-04 | Use `npm.cmd`, `git --no-pager`, and explicit native-command exit checks on Windows | Repository briefs require these conventions | If the supported environment changes |
 | D-05 | `npm run check` is the standard lint, typecheck, and build gate; Playwright runs with `npm run test:e2e` | Verified in `package.json` | If scripts are changed |
-| D-06 | Keep the `minimatch` override temporarily | It resolved the audit finding without a forced downgrade | When a compatible patched release is available |
+| D-06 | Keep the `minimatch` override temporarily, pinned exactly to 11.0.9 | A loose range let the lockfile sit inside an advisory range (2026-12-02) and would pick a release under two weeks old; the exact pin audits clean | When `typescript-eslint` is upgraded, or when a new minimatch advisory appears |
 | D-07 | Keep `refs/agents/<session-id>/checkpoints/turn/*` refs | The environment recreates them; deletion is not durable and they may be undo points (unconfirmed) | If the agent environment changes |
 | D-08 | Merge feature branches into `main` only after Ryan replies `APPROVED` | CR-04 establishes this approval gate | If Ryan changes the workflow |
 | D-09 | Use Playwright for end-to-end tests; the first test covers the homepage | Verified in `playwright.config.ts` and `tests/homepage.spec.ts` | When test needs expand |
@@ -405,7 +421,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-01 | No CI | Checks are manual | Resolved by CR-07: GitHub Actions runs lint, typecheck, build, Playwright, and audit with `npm ci` on a clean runner | CR-07 |
 | OI-02 | Non-standard Tailwind wiring | It works but differs from the documented PostCSS route | Decide separately whether to migrate. shadcn/ui uses the same `:root` plus `@theme inline` pattern, so the tokens are name-compatible; the shadcn CLI itself has not been tested against this Tailwind wiring. | Separate change request |
 | OI-03 | `@types/node` major 20 vs Node major 26 | Types and runtime policy are not aligned | Resolved by CR-07: Node 26 policy and matching type definitions are in place | CR-07 |
-| OI-04 | `minimatch` override | Temporary dependency workaround | Revisit after a compatible patched release. CI now installs from the lockfile with `npm ci` on a clean runner, which confirms the override resolves from scratch; still revisit when `typescript-eslint` publishes a patched release | Dependency maintenance |
+| OI-04 | `minimatch` override | Temporary dependency workaround, pinned exactly to 11.0.9; an exact pin does not pick up future patches by itself | Upgrade `typescript-eslint` (8.73.0 and later use minimatch ^11.0.1), then try removing the override; re-check whenever the CI audit step turns red | Dependency maintenance |
 | OI-05 | Agent checkpoint refs | Extra refs appear in Git tooling | Keep them; inspect with `git log --branches` | Ongoing |
 | OI-06 | Design placeholders | The landing page copy is still temporary | Keep the copy temporary until product content is approved | Ongoing |
 | OI-07 | The full specification is not in the repository | Future sessions still lack the full project protocol | Agent rules added to `AGENTS.md` (CR-06); store the full specification separately | Ongoing |
