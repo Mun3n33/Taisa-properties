@@ -48,6 +48,23 @@ check(
   profiles.error?.message ?? `${profiles.data?.length} rows visible`,
 );
 
+// The audit log must be invisible and read-only for the public. If this table is missing,
+// the CR-12a SQL has not been run, and this check fails on purpose.
+const auditRead = await supabase.from("audit_logs").select("id");
+const auditReadDenied =
+  auditRead.error !== null && (auditRead.error.code === "42501" || /permission denied/i.test(auditRead.error.message));
+const auditReadEmpty = auditRead.error === null && auditRead.data.length === 0;
+check(
+  "public cannot read the audit log",
+  auditReadDenied || auditReadEmpty,
+  auditRead.error?.message ?? `${auditRead.data?.length} rows visible`,
+);
+
+const auditWrite = await supabase
+  .from("audit_logs")
+  .insert({ table_name: "x", record_id: "00000000-0000-0000-0000-000000000000", action: "insert" });
+check("public cannot write to the audit log", auditWrite.error !== null, auditWrite.error?.message ?? "insert was allowed");
+
 const insert = await supabase.from("land_listings").insert({
   slug: "should-not-exist", kind: "parcel", title: "x", summary: "x", description: "x",
   county: "x", town: "x", category: "residential", size_acres: 1, price_kes: 1, parcel_status: "available",
