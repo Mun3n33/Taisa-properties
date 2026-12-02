@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-11 and the end-to-end test fix merged with `--ff-only`) |
-| Approved baseline | `main` includes CR-11 and the end-to-end test fix; in sync with `origin/main` on 2026-12-01 |
+| Branch | `main` (CR-12a merged with `--ff-only`) |
+| Approved baseline | `main` includes CR-12a (audit log); in sync with `origin/main` on 2026-12-02 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -18,12 +18,12 @@ This file records verified project work, decisions, approvals, open items, and t
 | Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new` (plus the generated icon routes) |
 | Automated tests | 49 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and signed-out access to the add-listing page; they use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities in CR-03 gates |
-| Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data |
+| Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | private GitHub repository (`origin`); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, and draft listing creation; listing editing is not implemented |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and audit logging in the database (there is no page to view the log yet); listing editing is not implemented |
 
 ## Status words and completion rule
 
@@ -57,6 +57,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-10: ESLint ignores Playwright output | Approved | Approved by Ryan, 2026-11-22 |
 | CR-11: Create a listing as a draft | Approved | Approved by Ryan, 2026-12-01, by explicit `APPROVED` reply authorizing the fast-forward merge |
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
+| CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -307,6 +308,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-12a (audit table and triggers).
 - Commits: three commits on `fix/e2e-database-mode` (`8e3eea2`, `602a219`, `177f75c`) plus a docs commit.
 
+### CR-12a: Audit log table and triggers
+- Phase / feature: Phase 4, listing management (administrative accountability)
+- Status: Approved
+- What was implemented: An append-only `audit_logs` table and database triggers on `land_listings` and `development_plots` that record every insert, update and delete, with the person who made it, in the same transaction as the change. Only super admins can read the log; nobody can write to it through the API. `verify:db` now also checks that the public can neither read nor write the log.
+- Files created: `supabase/migrations/20261201000000_audit_logs.sql`.
+- Files modified: `scripts/verify-supabase.mjs`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: `20261201000000_audit_logs.sql`; table `audit_logs`, functions `private.is_super_admin()` and `private.log_row_change()`, and triggers `land_listings_audit` and `development_plots_audit`; applied by Ryan in the SQL Editor.
+- Tests performed: 27 checks against a local Postgres copy (PGlite), run by the agent, all passed; `npm.cmd run verify:db` reported ALL PASS with 11 checks and `npm.cmd run check` and Playwright (49 of 49) passed, as reported by Ryan; live website test on 2026-12-02: create, publish and unpublish were each logged with Ryan's user id and the `super_admin` role, and a delete made in the Supabase dashboard was logged with no actor.
+- Known issues: see OI-33 to OI-35. The log has no viewer page until CR-12b.
+- Approval: Approved by Ryan, 2026-12-02
+- Recommended next: CR-12b (a read-only audit page for super admins).
+- Commits: `ea4672b` adds the migration; `76903dd` adds the verify checks; plus a docs commit.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -379,6 +395,8 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | D-38 | Only publish and unpublish write data in CR-10. Each write action validates its input and treats the database as the final authority. | CR-10 | CR-11 |
 | D-39 | Merge policy: merge locally with `git merge --ff-only`, then `git push origin main`. Do not use the GitHub merge button; it creates merge commits that make local and remote `main` diverge (as happened with PR #1). Push the branch first so CI runs before merging. | Divergence found in the 2026-12-01 audit | If the repository workflow changes |
 | D-40 | End-to-end tests use sample data by default. To run them against the database, set `$env:E2E_LISTINGS_SOURCE = "supabase"` in PowerShell, run `npm.cmd run test:e2e`, then run `Remove-Item Env:E2E_LISTINGS_SOURCE`. Stop any running `npm run dev` first. Browse tests count only listings carrying the "Sample listing" badge. | Post-CR-11 fix | When a dedicated test database exists (OI-26) |
+| D-41 | Audit log: database triggers on `land_listings` and `development_plots` write to `audit_logs` in the same transaction as the change. The actor comes from `auth.uid()` and is empty for changes made in the SQL Editor or dashboard. The actor has no foreign key, so deleting a staff account keeps the history. Updates store only the changed fields. Only super admins can read the log; nobody can write to it through the API, including the server-side role. | CR-12a | If the audit design changes |
+| D-42 | Tables that hold personal data (customers, enquiries, chat messages) get audit triggers that record which fields changed, never the values. Listings and plots hold no personal data, so they log values. | CR-12a | Phase 6 |
 
 ## Open items
 
@@ -411,11 +429,14 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | OI-25 | All listings are loaded and filtered in memory | Large inventories need database-side filtering and pagination | Move filtering and pagination into the database as inventory grows | Phase 3 continuation |
 | OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Local database-mode runs exist (D-40); add a CI database job against a dedicated test project later | CI maintenance |
 | OI-27 | Multi-factor authentication is not enabled for admin accounts | Admin account compromise could have a larger impact | Enable MFA before real inventory or customer data | Before real inventory |
-| OI-28 | There is no audit log of admin actions | Publication changes cannot be attributed historically | Add an audit log | CR-12 |
+| OI-28 | The audit log has no viewer page | Changes to listings and plots are recorded (CR-12a) but can only be read in the Supabase SQL Editor | Add a read-only audit page for super admins | CR-12b |
 | OI-29 | No listing edit form yet | New listings can be created as drafts, but existing listings cannot be edited | Add listing editing | CR-13 |
 | OI-30 | Signing in as a real admin is checked by hand | Automated tests cover only locked and signed-out behaviour | Complete real-account browser checks | Approval verification |
 | OI-31 | Disabling public sign-up is a dashboard setting, not code | Sign-up could be enabled again in dashboard settings | Re-check it after Supabase changes; review password rules and session lifetime | Ongoing |
 | OI-32 | Staff accounts and roles are managed only in the SQL Editor | Account administration is manual and not self-service | Add an account-management screen | Future administration work |
+| OI-33 | The audit log covers only listings and plots | Staff role changes and future tables (customers, enquiries) are not logged | Add triggers when those tables exist; log changed field names, not values, for personal data (D-42) | With each new table |
+| OI-34 | Audit log limits | The database owner can still edit the log in the SQL Editor; re-running `seed.sql` adds entries with no actor; the plot triggers and cascade deletes were tested only on a local Postgres copy, not on Supabase | Check the plot triggers when plot management is built; consider a tamper guard later | CR-13 and later |
+| OI-35 | Multi-line listing descriptions are unchecked on the public page | The audit log displayed line breaks as `\r\n` text, probably only display escaping, but the public page has not been checked | Open a listing with a multi-line description on the public site; fix the form if literal `\r\n` appears | After CR-12a merge |
 
 ## Roadmap status
 
@@ -436,7 +457,7 @@ Reason: temporary security workaround; revisit when `typescript-eslint` ships a 
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing and draft creation approved; editing, images, developments and plots remain) |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation and audit logging approved; editing, images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -495,7 +516,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-12a:** `audit_logs` table and database triggers, then **CR-12b:** a read-only audit page for super admins.
+1. **CR-12b:** A read-only audit page for super admins (CR-12a, the table and triggers, is done).
 2. **CR-13:** Listing editing, followed by **CR-14:** archive or delete workflows.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
