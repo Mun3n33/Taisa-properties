@@ -349,8 +349,8 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files deleted: `report.md`.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: Before changes on `main`, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed and the build showed `/admin`, `/admin/listings`, `/admin/listings/new`, and `/admin/login` as dynamic (`ƒ`); Playwright passed 49 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed. The ESLint metadata commands and their results are recorded in OI-36.
-- Known issues: GitHub CI and Ryan's Gate 1 manual checks are pending.
+- Tests performed: Before changes on `main`, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed and the build showed `/admin`, `/admin/listings`, `/admin/listings/new`, and `/admin/login` as dynamic (`ƒ`); Playwright passed 49 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed. GitHub Actions run 47195248056 reported Success on `c8187c1`; its job log requires sign-in and was not inspected. The ESLint metadata commands and their results are recorded in OI-36.
+- Known issues: Ryan's Gate 1 review of the signed-in CI route table, admin sign-in behavior, and updated documentation is pending.
 - Approval: Not yet approved.
 - Recommended next: Stop for Ryan's Gate 1 review; do not start Stage 2 or merge before approval.
 - Commits: brief saved in `66f9aca`; remaining Stage 1 changes are on `chore/admin-dynamic-and-housekeeping`.
