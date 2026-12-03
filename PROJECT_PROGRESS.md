@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -21,7 +21,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
-| Remote | private GitHub repository (`origin`); `main` and working branches only |
+| Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
 | Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and audit logging in the database (there is no page to view the log yet); listing editing is not implemented |
 
@@ -59,6 +59,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
+| CR-12b Stage 1: Admin hardening and housekeeping | Verified | Awaiting Ryan's Gate 1 review; not approved |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -339,6 +340,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-12b (a read-only audit page for super admins).
 - Commits: one fix commit on `fix/minimatch-audit`, plus a docs commit.
 
+### CR-12b Stage 1: Admin hardening and housekeeping
+- Phase / feature: Phase 4, listing management (administrative accountability)
+- Status: Verified
+- What was implemented: Admin routes are explicitly rendered per request; the stale `report.md` was removed; repository-public wording and the missing CR-11 archive outcome were added; and the ESLint support note was recorded without changing dependencies.
+- Files created: `docs/change-requests/CR-12b.md` (saved in the first branch commit).
+- Files modified: `AGENTS.md`, `PROJECT_PROGRESS.md`, `docs/change-requests/README.md`, `src/app/admin/layout.tsx`.
+- Files deleted: `report.md`.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: Before changes on `main`, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed and the build showed `/admin`, `/admin/listings`, `/admin/listings/new`, and `/admin/login` as dynamic (`ƒ`); Playwright passed 49 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed. The ESLint metadata commands and their results are recorded in OI-36.
+- Known issues: GitHub CI and Ryan's Gate 1 manual checks are pending.
+- Approval: Not yet approved.
+- Recommended next: Stop for Ryan's Gate 1 review; do not start Stage 2 or merge before approval.
+- Commits: brief saved in `66f9aca`; remaining Stage 1 changes are on `chore/admin-dynamic-and-housekeeping`.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -388,7 +404,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | D-12 | Folder conventions: `src/app` for routes only; `src/components/<area>/` for shared components (`layout/`, `brand/`, and later `ui/`); `src/lib/` for helpers when needed; `public/brand/` for brand assets; `tests/` for Playwright specs; kebab-case file names and named exports | CR-05 design foundations | If the project structure changes |
 | D-13 | Next 16 images: `priority` is deprecated; small above-the-fold images use `loading="eager"`; `preload` is reserved for the single main hero image | CR-05 design foundations | When the main hero image is added |
 | D-17 | Node 26 is the supported runtime (Active LTS from 2026-10-28 to 2029-04-30; Node 20 is end of life; the development machine runs 26). `.nvmrc` holds the major. No `engines` field until a hosting platform is chosen. Revisit in April 2027, when Node 27 arrives under the new yearly release model. | CR-07 | April 2027 |
-| D-18 | Remote and push policy: private GitHub repository named `taisa-properties`; push only named branches (`main` and working branches); never `git push --mirror` (it would upload `refs/agents` refs); no force pushes. | CR-07 | If the repository workflow changes |
+| D-18 | Remote and push policy: private GitHub repository named `taisa-properties`; push only named branches (`main` and working branches); never `git push --mirror` (it would upload `refs/agents` refs); no force pushes. Changed 2026-12-03: the repository is public; the push rules stand. | CR-07 | If the repository workflow changes |
 | D-19 | CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run check`, the Playwright tests and `npm audit --audit-level=high` on every branch push, using official `actions/*` pinned to major version tags (v6) with read-only permissions. The audit step can turn red because of newly published advisories, not code changes. | CR-07 | If CI changes |
 | D-20 | Config files, scripts, tests and CI use `npm`, never `npm.cmd` (Windows-only); `npm.cmd` is only for typing in PowerShell | CR-07 amendment | If supported environments change |
 | D-21 | Listings are read only through the async functions in `src/lib/listings/queries.ts`; sample data lives in one file and Phase 3 replaces the function bodies with database queries. | CR-08 | Phase 3 |
@@ -413,6 +429,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | D-40 | End-to-end tests use sample data by default. To run them against the database, set `$env:E2E_LISTINGS_SOURCE = "supabase"` in PowerShell, run `npm.cmd run test:e2e`, then run `Remove-Item Env:E2E_LISTINGS_SOURCE`. Stop any running `npm run dev` first. Browse tests count only listings carrying the "Sample listing" badge. | Post-CR-11 fix | When a dedicated test database exists (OI-26) |
 | D-41 | Audit log: database triggers on `land_listings` and `development_plots` write to `audit_logs` in the same transaction as the change. The actor comes from `auth.uid()` and is empty for changes made in the SQL Editor or dashboard. The actor has no foreign key, so deleting a staff account keeps the history. Updates store only the changed fields. Only super admins can read the log; nobody can write to it through the API, including the server-side role. | CR-12a | If the audit design changes |
 | D-42 | Tables that hold personal data (customers, enquiries, chat messages) get audit triggers that record which fields changed, never the values. Listings and plots hold no personal data, so they log values. | CR-12a | Phase 6 |
+| D-43 | Admin routes are always dynamically rendered because admin pages depend on who is signed in, including builds without Supabase settings. | CR-12b Stage 1 | If admin rendering requirements change |
 
 ## Open items
 
@@ -434,7 +451,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-14 | There is no remote repository, so the project has no off-machine backup | The project has no off-machine backup | Resolved by CR-07: private remote backup is configured and `main` plus working branches are pushed | CR-07 |
 | OI-15 | GitHub Actions are pinned to major version tags, not commit hashes | Supply-chain changes can occur within a major tag | Consider hash pinning and Dependabot later | Future infrastructure work |
 | OI-16 | CI does not save Playwright reports or screenshots on failure | Browser-test diagnostics are limited | Add an artifact upload; verify the current version of `actions/upload-artifact` first | Future CI work |
-| OI-17 | Branch protection is not enabled | Merges into `main` are not gated by required CI | Revisit; private repositories may need a paid plan for it | Future repository administration |
+| OI-17 | Branch protection is not enabled | Merges into `main` are not gated by required CI | Branch protection is available on public repositories. Whether to enable it is Ryan's decision; required pull requests could conflict with D-39's direct-push policy. | Future repository administration |
 | OI-18 | No pagination | Fine for six listings; real data will need pagination | Add pagination when listing volume grows | Phase 3 |
 | OI-19 | Listing images are placeholder graphics | Listings need real images before production | Add uploads and real listing media | Phase 4 |
 | OI-20 | KES, acres, and Kenyan place names are assumptions | Business presentation may require different currency, units, or locations | Confirm with the business | Before real inventory |
@@ -453,6 +470,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-33 | The audit log covers only listings and plots | Staff role changes and future tables (customers, enquiries) are not logged | Add triggers when those tables exist; log changed field names, not values, for personal data (D-42) | With each new table |
 | OI-34 | Audit log limits | The database owner can still edit the log in the SQL Editor; re-running `seed.sql` adds entries with no actor; the plot triggers and cascade deletes were tested only on a local Postgres copy, not on Supabase | Check the plot triggers when plot management is built; consider a tamper guard later | CR-13 and later |
 | OI-35 | Multi-line listing descriptions are unchecked on the public page | The audit log displayed line breaks as `\r\n` text, probably only display escaping, but the public page has not been checked | Open a listing with a multi-line description on the public site; fix the form if literal `\r\n` appears | After CR-12a merge |
+| OI-36 | ESLint 9.39.5 is no longer supported | `npm.cmd view eslint@9.39.5 deprecated` returned "This version is no longer supported. Please see https://eslint.org/version-support for other options."; `npm.cmd view eslint dist-tags.latest` returned `10.16.0`; `npm.cmd outdated` listed `eslint 9.39.5 9.39.5 10.16.0` and `eslint-config-next 16.4.5 16.4.5 16.5.0` (exit 1). | Handle in a separate change request; first verify that `eslint-config-next` and `typescript-eslint` support the newer ESLint major. | Dependency maintenance |
 
 ## Roadmap status
 

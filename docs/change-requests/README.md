@@ -14,5 +14,6 @@ When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the sou
 | `CR-08.md` | Executed 2026-11-11. Added sample listings, browse and details pages, filters, sorting, plot tables, sample labelling, and 11 Playwright tests. |
 | `CR-09.md` | Executed 2026-11-17. Added Supabase schema and seed data, an opt-in database listing source, row-level security verification, and 25-test sample/database validation. |
 | `CR-10.md` | Executed 2026-11-19. Added invite-only staff sign-in, role-based admin authorization, database write policies, publish and unpublish actions, and 30-test sample/database validation. |
+| `CR-11.md` | Executed 2026-12-01. Added admin-only listing creation with shared server-side validation, title-based slug generation with collision suffixes, and draft-only saving. |
 
 New briefs are saved here as `CR-NN.md` before the agent runs them.

@@ -24,6 +24,7 @@ Read `PROJECT_PROGRESS.md` first. It records the current state, decisions, open 
 
 ### Product and business rules
 
+- This repository is public (since 2026-12-03). Everything committed, including docs, branches and history, can be read by anyone. Never commit keys, passwords, sign-in email addresses, customer data or private business documents.
 - One connected system: website, chatbot, CRM, analytics and admin share one backend and database.
 - No real-estate agent accounts, commissions or dashboards. Administrators manage customers directly.
 - Privacy: never expose customer records, enquiries, chat messages, admin records or confidential land documents. Keep anonymous visitor activity separate from identifiable customer data. Send no personal data to third-party analytics.
