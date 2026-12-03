@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-12a and the minimatch audit fix merged with `--ff-only`) |
-| Approved baseline | `main` includes CR-12a (audit log) and the minimatch audit fix; in sync with `origin/main` on 2026-12-02 |
+| Branch | `main` (CR-12b Stage 1, CR-12a and the minimatch audit fix merged with `--ff-only`) |
+| Approved baseline | `main` includes CR-12b Stage 1, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-03 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -59,7 +59,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
-| CR-12b Stage 1: Admin hardening and housekeeping | Verified | Awaiting Ryan's Gate 1 review; not approved |
+| CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -342,17 +342,17 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### CR-12b Stage 1: Admin hardening and housekeeping
 - Phase / feature: Phase 4, listing management (administrative accountability)
-- Status: Verified
+- Status: Approved
 - What was implemented: Admin routes are explicitly rendered per request; the stale `report.md` was removed; repository-public wording and the missing CR-11 archive outcome were added; and the ESLint support note was recorded without changing dependencies.
 - Files created: `docs/change-requests/CR-12b.md` (saved in the first branch commit).
 - Files modified: `AGENTS.md`, `PROJECT_PROGRESS.md`, `docs/change-requests/README.md`, `src/app/admin/layout.tsx`.
 - Files deleted: `report.md`.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: Before changes on `main`, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed and the build showed `/admin`, `/admin/listings`, `/admin/listings/new`, and `/admin/login` as dynamic (`ƒ`); Playwright passed 49 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed. GitHub Actions run 47195248056 reported Success on `c8187c1`; its job log requires sign-in and was not inspected. The ESLint metadata commands and their results are recorded in OI-36.
-- Known issues: Ryan's Gate 1 review of the signed-in CI route table, admin sign-in behavior, and updated documentation is pending.
-- Approval: Not yet approved.
-- Recommended next: Stop for Ryan's Gate 1 review; do not start Stage 2 or merge before approval.
+- Tests performed: Before changes on `main`, `npm.cmd run check` passed, Playwright passed 49 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed and the build showed `/admin`, `/admin/listings`, `/admin/listings/new`, and `/admin/login` as dynamic (`ƒ`); Playwright passed 49 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed. GitHub Actions runs 47195248056 (`c8187c1`) and 47195995313 (`ae314a0`) reported Success; the CI job log requires sign-in and was not inspected by the agent. The ESLint metadata commands and their results are recorded in OI-36.
+- Known issues: None identified at Gate 1.
+- Approval: Approved by Ryan, 2026-12-03.
+- Recommended next: Stop after the Stage 1 merge; begin Stage 2 only when Ryan directs.
 - Commits: brief saved in `66f9aca`; remaining Stage 1 changes are on `chore/admin-dynamic-and-housekeeping`.
 
 ## Dependencies
