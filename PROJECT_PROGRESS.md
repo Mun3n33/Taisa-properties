@@ -9,7 +9,7 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/audit-log-page` (CR-12b Stage 2 verified; awaiting Gate 2, not approved) |
+| Branch | `feat/audit-log-page` (CR-12b Stage 2 approved by Ryan; awaiting fast-forward merge) |
 | Approved baseline | `main` includes CR-12b Stage 1, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-03 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
@@ -23,7 +23,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging; the audit viewer is implemented on `feat/audit-log-page` and awaits Gate 2 manual checks; listing editing is not implemented |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging; the super-admin audit viewer is approved on `feat/audit-log-page`, awaiting merge; listing editing is not implemented |
 
 ## Status words and completion rule
 
@@ -60,7 +60,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
-| CR-12b Stage 2: Read-only audit log page | Verified | Awaiting Ryan's Gate 2 manual checks; not approved |
+| CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -358,18 +358,18 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### CR-12b Stage 2: Read-only audit log page
 - Phase / feature: Phase 4, listing management (administrative accountability)
-- Status: Verified; awaiting Gate 2 manual checks, not Approved.
-- What was implemented: Added a read-only `/admin/audit` page for super admins, with allow-listed GET filters, 25-entry pagination, plain-text value details, Nairobi timestamps, and best-effort listing titles. Access is checked by the server before database queries and by the existing proxy and database RLS.
+- Status: Approved.
+- What was implemented: Added a read-only `/admin/audit` page for super admins, with allow-listed GET filters, 25-entry pagination, plain-text value details, Nairobi timestamps, best-effort listing titles, styled clear and pagination controls, and native GET pagination links. Access is checked by the server before database queries and by the existing proxy and database RLS.
 - Files created: `src/lib/admin/audit-log.ts`, `src/app/admin/(protected)/audit/page.tsx`, `src/components/admin/audit-entry-details.tsx`, `tests/audit-log.spec.ts`.
 - Files modified: `src/lib/admin/auth.ts`, `src/lib/format.ts`, `src/components/admin/admin-bar.tsx`, `src/app/admin/(protected)/page.tsx`, `tests/admin.spec.ts`, `README.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
 - Files deleted: none.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks. GitHub Actions run 47290460505 (CI #33, commit `ed02c6f`) reported Success; dependency installation, lint/typecheck/build, browser tests, and dependency audit all succeeded.
-- Known issues: Gate 2 real-account browser checks have not been performed; see the checklist in CR-12b. OI-35's audit-details check is pending Gate 2; public-page display of multi-line descriptions remains unverified.
-- Approval: Awaiting Ryan's Gate 2 manual checks; not approved.
-- Recommended next: Wait for Ryan's Gate 2 manual checks and response. Do not merge before approval.
-- Commits: Implementation and tests committed as `b65bb7f`; documentation updates are on `feat/audit-log-page`.
+- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks. For the pagination-control fix, targeted lint and `npm.cmd run typecheck` passed, the isolated audit-helper Playwright run passed 7 tests, `npm.cmd audit` found 0 vulnerabilities, and `git diff --check` passed. The default local Playwright invocation could not start because port 3000 was already in use. GitHub Actions run 47304850464 (CI #35, commit `5b5c595`) reported Success; dependency installation, lint/typecheck/build, browser tests, and dependency audit all succeeded.
+- Known issues: OI-35 remains open only for verifying multi-line descriptions on the public listing page; the audit Details line-break check was completed at Gate 2.
+- Approval: Approved by Ryan after Gate 2 manual checks, 2026-12-04.
+- Recommended next: Fast-forward merge this branch to `main`. CR-13 (listing editing) is next; no CR-13 brief exists yet, so do not begin implementation until its scope is approved.
+- Commits: Feature and tests `b65bb7f`; Stage 2 documentation `ed02c6f`; Stage 2 CI result `a47d68c`; audit pagination fix `5b5c595`.
 
 ## Dependencies
 
@@ -486,7 +486,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-32 | Staff accounts and roles are managed only in the SQL Editor | Account administration is manual and not self-service | Add an account-management screen | Future administration work |
 | OI-33 | The audit log covers only listings and plots | Staff role changes and future tables (customers, enquiries) are not logged | Add triggers when those tables exist; log changed field names, not values, for personal data (D-42) | With each new table |
 | OI-34 | Audit log limits | The database owner can still edit the log in the SQL Editor; re-running `seed.sql` adds entries with no actor; the plot triggers and cascade deletes were tested only on a local Postgres copy, not on Supabase | Check the plot triggers when plot management is built; consider a tamper guard later | CR-13 and later |
-| OI-35 | Multi-line listing description display needs verification | Earlier audit output showed `\r\n`; the public-page display remains unverified | Gate 2 checks real line breaks in audit Details; separately verify the public listing and fix it if literal `\r\n` appears | Gate 2 and public-site follow-up |
+| OI-35 | Multi-line listing descriptions are unchecked on the public page | Gate 2 confirmed real line breaks in audit Details, but the public-page display remains unverified | Verify the public listing and fix it if literal `\r\n` appears | Public-site follow-up |
 | OI-36 | ESLint 9.39.5 is no longer supported | `npm.cmd view eslint@9.39.5 deprecated` returned "This version is no longer supported. Please see https://eslint.org/version-support for other options."; `npm.cmd view eslint dist-tags.latest` returned `10.16.0`; `npm.cmd outdated` listed `eslint 9.39.5 9.39.5 10.16.0` and `eslint-config-next 16.4.5 16.4.5 16.5.0` (exit 1). | Handle in a separate change request; first verify that `eslint-config-next` and `typescript-eslint` support the newer ESLint major. | Dependency maintenance |
 | OI-37 | The audit viewer does not show staff names | Names would require a policy allowing super admins to read other staff profiles | Keep showing the role and short user id unless profile access is separately reviewed | Future audit-page change |
 | OI-38 | Audit table filters need maintenance as new tables are added | New audit-triggered tables will not automatically appear in the table filter | Add each new table to the filter allow-list and label map when adding its audit trigger (OI-33) | With each new table |
@@ -516,7 +516,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
-| Phase 4, Listing management | Read-only audit log viewer for super admins | Verified; awaiting Gate 2 manual checks (CR-12b Stage 2) |
+| Phase 4, Listing management | Read-only audit log viewer for super admins | Approved via CR-12b Stage 2 |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
 | Phase 6, Customer enquiries and CRM | Enquiries, profiles, pipeline, notes, visits, WhatsApp | Planned |
 | Phase 7, LandGuide chatbot | Widget, guided search, matching, enquiry capture, escalation | Planned |
