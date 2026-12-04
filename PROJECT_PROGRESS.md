@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -9,21 +9,21 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-12b Stage 1, CR-12a and the minimatch audit fix merged with `--ff-only`) |
+| Branch | `feat/audit-log-page` (CR-12b Stage 2 verified; awaiting Gate 2, not approved) |
 | Approved baseline | `main` includes CR-12b Stage 1, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-03 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
-| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new` (plus the generated icon routes) |
-| Automated tests | 49 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and signed-out access to the add-listing page; they use sample data by default (see D-40 to run them against the database) |
+| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/audit` (plus the generated icon routes) |
+| Automated tests | 55 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, and draft saving; they use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities after the minimatch pin on 2026-12-02; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and audit logging in the database (there is no page to view the log yet); listing editing is not implemented |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging; the audit viewer is implemented on `feat/audit-log-page` and awaits Gate 2 manual checks; listing editing is not implemented |
 
 ## Status words and completion rule
 
@@ -60,6 +60,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
+| CR-12b Stage 2: Read-only audit log page | Verified | Awaiting Ryan's Gate 2 manual checks; not approved |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -355,6 +356,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Stop after the Stage 1 merge; begin Stage 2 only when Ryan directs.
 - Commits: brief saved in `66f9aca`; remaining Stage 1 changes are on `chore/admin-dynamic-and-housekeeping`.
 
+### CR-12b Stage 2: Read-only audit log page
+- Phase / feature: Phase 4, listing management (administrative accountability)
+- Status: Verified; awaiting Gate 2 manual checks, not Approved.
+- What was implemented: Added a read-only `/admin/audit` page for super admins, with allow-listed GET filters, 25-entry pagination, plain-text value details, Nairobi timestamps, and best-effort listing titles. Access is checked by the server before database queries and by the existing proxy and database RLS.
+- Files created: `src/lib/admin/audit-log.ts`, `src/app/admin/(protected)/audit/page.tsx`, `src/components/admin/audit-entry-details.tsx`, `tests/audit-log.spec.ts`.
+- Files modified: `src/lib/admin/auth.ts`, `src/lib/format.ts`, `src/components/admin/admin-bar.tsx`, `src/app/admin/(protected)/page.tsx`, `tests/admin.spec.ts`, `README.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks.
+- Known issues: Gate 2 real-account browser checks have not been performed; see the checklist in CR-12b. OI-35's audit-details check is pending Gate 2; public-page display of multi-line descriptions remains unverified.
+- Approval: Awaiting Ryan's Gate 2 manual checks; not approved.
+- Recommended next: Wait for Ryan's Gate 2 manual checks and response. Do not merge before approval.
+- Commits: Implementation and tests committed as `b65bb7f`; documentation updates are on `feat/audit-log-page`.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -430,6 +446,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | D-41 | Audit log: database triggers on `land_listings` and `development_plots` write to `audit_logs` in the same transaction as the change. The actor comes from `auth.uid()` and is empty for changes made in the SQL Editor or dashboard. The actor has no foreign key, so deleting a staff account keeps the history. Updates store only the changed fields. Only super admins can read the log; nobody can write to it through the API, including the server-side role. | CR-12a | If the audit design changes |
 | D-42 | Tables that hold personal data (customers, enquiries, chat messages) get audit triggers that record which fields changed, never the values. Listings and plots hold no personal data, so they log values. | CR-12a | Phase 6 |
 | D-43 | Admin routes are always dynamically rendered because admin pages depend on who is signed in, including builds without Supabase settings. | CR-12b Stage 1 | If admin rendering requirements change |
+| D-44 | The audit viewer is super-admin-only, uses the session client and allow-listed GET filters, loads 25 rows per page with an exact count, renders values as text, and shows Nairobi time; it assumes a Kenyan business as in D-23. | CR-12b Stage 2 | If audit-page requirements change |
 
 ## Open items
 
@@ -462,15 +479,19 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-25 | All listings are loaded and filtered in memory | Large inventories need database-side filtering and pagination | Move filtering and pagination into the database as inventory grows | Phase 3 continuation |
 | OI-26 | CI tests run on sample data | The database path is not exercised on GitHub | Local database-mode runs exist (D-40); add a CI database job against a dedicated test project later | CI maintenance |
 | OI-27 | Multi-factor authentication is not enabled for admin accounts | Admin account compromise could have a larger impact | Enable MFA before real inventory or customer data | Before real inventory |
-| OI-28 | The audit log has no viewer page | Changes to listings and plots are recorded (CR-12a) but can only be read in the Supabase SQL Editor | Add a read-only audit page for super admins | CR-12b |
+| OI-28 | The audit log has no viewer page | Changes to listings and plots are recorded (CR-12a) but can only be read in the Supabase SQL Editor | Resolved by CR-12b Stage 2: added a read-only audit page for super admins | CR-12b Stage 2 |
 | OI-29 | No listing edit form yet | New listings can be created as drafts, but existing listings cannot be edited | Add listing editing | CR-13 |
 | OI-30 | Signing in as a real admin is checked by hand | Automated tests cover only locked and signed-out behaviour | Complete real-account browser checks | Approval verification |
 | OI-31 | Disabling public sign-up is a dashboard setting, not code | Sign-up could be enabled again in dashboard settings | Re-check it after Supabase changes; review password rules and session lifetime | Ongoing |
 | OI-32 | Staff accounts and roles are managed only in the SQL Editor | Account administration is manual and not self-service | Add an account-management screen | Future administration work |
 | OI-33 | The audit log covers only listings and plots | Staff role changes and future tables (customers, enquiries) are not logged | Add triggers when those tables exist; log changed field names, not values, for personal data (D-42) | With each new table |
 | OI-34 | Audit log limits | The database owner can still edit the log in the SQL Editor; re-running `seed.sql` adds entries with no actor; the plot triggers and cascade deletes were tested only on a local Postgres copy, not on Supabase | Check the plot triggers when plot management is built; consider a tamper guard later | CR-13 and later |
-| OI-35 | Multi-line listing descriptions are unchecked on the public page | The audit log displayed line breaks as `\r\n` text, probably only display escaping, but the public page has not been checked | Open a listing with a multi-line description on the public site; fix the form if literal `\r\n` appears | After CR-12a merge |
+| OI-35 | Multi-line listing description display needs verification | Earlier audit output showed `\r\n`; the public-page display remains unverified | Gate 2 checks real line breaks in audit Details; separately verify the public listing and fix it if literal `\r\n` appears | Gate 2 and public-site follow-up |
 | OI-36 | ESLint 9.39.5 is no longer supported | `npm.cmd view eslint@9.39.5 deprecated` returned "This version is no longer supported. Please see https://eslint.org/version-support for other options."; `npm.cmd view eslint dist-tags.latest` returned `10.16.0`; `npm.cmd outdated` listed `eslint 9.39.5 9.39.5 10.16.0` and `eslint-config-next 16.4.5 16.4.5 16.5.0` (exit 1). | Handle in a separate change request; first verify that `eslint-config-next` and `typescript-eslint` support the newer ESLint major. | Dependency maintenance |
+| OI-37 | The audit viewer does not show staff names | Names would require a policy allowing super admins to read other staff profiles | Keep showing the role and short user id unless profile access is separately reviewed | Future audit-page change |
+| OI-38 | Audit table filters need maintenance as new tables are added | New audit-triggered tables will not automatically appear in the table filter | Add each new table to the filter allow-list and label map when adding its audit trigger (OI-33) | With each new table |
+| OI-39 | The audit viewer loads only one page of entries | The total count is exact, but large logs may make counting and paging less efficient | Revisit the query and pagination if the log grows large | As the log grows |
+| OI-40 | Listing titles are best-effort; plot rows do not get a lookup | Earlier listing-change rows may show a short id, and plots do not have a title lookup until plot management exists | Keep the short-id fallback; consider plot lookups when plot management is built | CR-13 or later |
 
 ## Roadmap status
 
@@ -495,6 +516,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
+| Phase 4, Listing management | Read-only audit log viewer for super admins | Verified; awaiting Gate 2 manual checks (CR-12b Stage 2) |
 | Phase 5, Interactive maps | Map, markers, boundaries, amenities, directions | Planned |
 | Phase 6, Customer enquiries and CRM | Enquiries, profiles, pipeline, notes, visits, WhatsApp | Planned |
 | Phase 7, LandGuide chatbot | Widget, guided search, matching, enquiry capture, escalation | Planned |
@@ -550,7 +572,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-12b:** A read-only audit page for super admins (CR-12a, the table and triggers, is done).
+1. Complete Gate 2 manual checks for CR-12b Stage 2, then wait for Ryan's approval before merging.
 2. **CR-13:** Listing editing, followed by **CR-14:** archive or delete workflows.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
