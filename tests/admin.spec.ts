@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // a form; without them (like CI) it explains that sign-in is not set up.
 
 test("admin pages send signed-out visitors to the sign-in page", async ({ page }) => {
-  for (const path of ["/admin", "/admin/listings"]) {
+  for (const path of ["/admin", "/admin/listings", "/admin/audit"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/login$/);
   }

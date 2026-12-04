@@ -1,0 +1,159 @@
+import { ROLE_LABELS } from "./auth";
+import { createSupabaseSessionClient } from "@/lib/supabase/session";
+
+export type AuditTable = "land_listings" | "development_plots";
+export type AuditAction = "insert" | "update" | "delete";
+export type AuditTableFilter = "all" | AuditTable;
+export type AuditActionFilter = "all" | AuditAction;
+
+export type AuditEntry = {
+  id: number;
+  occurredAt: string;
+  tableName: AuditTable;
+  recordId: string;
+  action: AuditAction;
+  actorId: string | null;
+  actorRole: string | null;
+  changedFields: string[] | null;
+  oldValues: Record<string, unknown> | null;
+  newValues: Record<string, unknown> | null;
+};
+
+export type AuditEntriesFilters = {
+  page: number;
+  table: AuditTableFilter;
+  action: AuditActionFilter;
+};
+
+export type AuditEntriesResult = {
+  entries: AuditEntry[];
+  count: number;
+};
+
+type AuditLogRow = {
+  id: number;
+  occurred_at: string;
+  table_name: AuditTable;
+  record_id: string;
+  action: AuditAction;
+  actor_id: string | null;
+  actor_role: string | null;
+  changed_fields: string[] | null;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+};
+
+export const AUDIT_PAGE_SIZE = 25;
+
+export const AUDIT_TABLE_LABELS: Record<AuditTable, string> = {
+  land_listings: "Listing",
+  development_plots: "Plot",
+};
+
+export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
+  insert: "Added",
+  update: "Changed",
+  delete: "Removed",
+};
+
+export function parseAuditPage(value: unknown): number {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  if (typeof candidate !== "string" || !/^\d+$/.test(candidate)) return 1;
+
+  const page = Number(candidate);
+  const start = (page - 1) * AUDIT_PAGE_SIZE;
+  return Number.isSafeInteger(page) && page > 0 && Number.isSafeInteger(start) ? page : 1;
+}
+
+export function parseAuditTableFilter(value: unknown): AuditTableFilter {
+  if (value === "land_listings" || value === "development_plots") return value;
+  return "all";
+}
+
+export function parseAuditActionFilter(value: unknown): AuditActionFilter {
+  if (value === "insert" || value === "update" || value === "delete") return value;
+  return "all";
+}
+
+export function formatAuditValue(value: unknown): string {
+  if (value === null) return "(empty)";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+export function shortAuditId(id: string): string {
+  return id.slice(0, 8);
+}
+
+export function formatAuditActor(actorId: string | null, actorRole: unknown): string {
+  if (!actorId) return "Outside the website (for example the Supabase dashboard)";
+
+  const roleLabel =
+    actorRole === "super_admin" || actorRole === "admin" || actorRole === "viewer"
+      ? ROLE_LABELS[actorRole]
+      : "Unknown role";
+  return `${roleLabel} user ${shortAuditId(actorId)}`;
+}
+
+export async function getAuditEntries(filters: AuditEntriesFilters): Promise<AuditEntriesResult> {
+  const supabase = await createSupabaseSessionClient();
+  const start = (filters.page - 1) * AUDIT_PAGE_SIZE;
+  let query = supabase
+    .from("audit_logs")
+    .select(
+      "id, occurred_at, table_name, record_id, action, actor_id, actor_role, changed_fields, old_values, new_values",
+      { count: "exact" },
+    )
+    .order("id", { ascending: false })
+    .range(start, start + AUDIT_PAGE_SIZE - 1);
+
+  if (filters.table !== "all") query = query.eq("table_name", filters.table);
+  if (filters.action !== "all") query = query.eq("action", filters.action);
+
+  const { data, error, count } = await query;
+  if (error?.code === "PGRST103") return { entries: [], count: count ?? 0 };
+  if (error) throw new Error(`Could not load audit log: ${error.message}`);
+
+  return {
+    entries: ((data ?? []) as unknown as AuditLogRow[]).map((row) => ({
+      id: row.id,
+      occurredAt: row.occurred_at,
+      tableName: row.table_name,
+      recordId: row.record_id,
+      action: row.action,
+      actorId: row.actor_id,
+      actorRole: row.actor_role,
+      changedFields: row.changed_fields,
+      oldValues: row.old_values,
+      newValues: row.new_values,
+    })),
+    count: count ?? 0,
+  };
+}
+
+type ListingTitleRow = {
+  id: string;
+  title: string;
+};
+
+export async function getAuditListingTitles(entries: AuditEntry[]): Promise<Map<string, string>> {
+  const ids = [
+    ...new Set(entries.filter((entry) => entry.tableName === "land_listings").map((entry) => entry.recordId)),
+  ];
+  if (ids.length === 0) return new Map();
+
+  try {
+    const supabase = await createSupabaseSessionClient();
+    const { data, error } = await supabase.from("land_listings").select("id, title").in("id", ids);
+    if (error) {
+      console.error("getAuditListingTitles: query failed", error.code, error.message);
+      return new Map();
+    }
+
+    const rows = (data ?? []) as unknown as ListingTitleRow[];
+    return new Map(rows.map((row) => [row.id, row.title]));
+  } catch (error) {
+    console.error("getAuditListingTitles: query threw", error);
+    return new Map();
+  }
+}

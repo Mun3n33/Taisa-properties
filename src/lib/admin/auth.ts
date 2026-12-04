@@ -72,3 +72,9 @@ export async function requireAdmin(): Promise<Staff> {
   if (staff.role === "viewer") redirect("/admin?error=read-only");
   return staff;
 }
+
+export async function requireSuperAdmin(): Promise<Staff> {
+  const staff = await requireStaff();
+  if (staff.role !== "super_admin") redirect("/admin?error=super-admin-only");
+  return staff;
+}

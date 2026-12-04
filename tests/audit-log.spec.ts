@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import {
+  AUDIT_ACTION_LABELS,
+  AUDIT_TABLE_LABELS,
+  formatAuditActor,
+  formatAuditValue,
+  parseAuditActionFilter,
+  parseAuditPage,
+  parseAuditTableFilter,
+  shortAuditId,
+} from "../src/lib/admin/audit-log";
+import { formatDateTime } from "../src/lib/format";
+
+test("audit table and action codes have readable labels", () => {
+  expect(AUDIT_TABLE_LABELS).toEqual({ land_listings: "Listing", development_plots: "Plot" });
+  expect(AUDIT_ACTION_LABELS).toEqual({ insert: "Added", update: "Changed", delete: "Removed" });
+});
+
+test("audit page parsing accepts positive whole numbers and defaults invalid values to page one", () => {
+  expect(parseAuditPage(undefined)).toBe(1);
+  expect(parseAuditPage("3")).toBe(3);
+  expect(parseAuditPage(["3", "2"])).toBe(3);
+
+  for (const value of ["0", "-1", "abc", "1.5", "999999999999999999999999999999"]) {
+    expect(parseAuditPage(value), `page "${value}"`).toBe(1);
+  }
+});
+
+test("audit filters accept allow-listed values and ignore everything else", () => {
+  expect(parseAuditTableFilter("land_listings")).toBe("land_listings");
+  expect(parseAuditTableFilter("development_plots")).toBe("development_plots");
+  expect(parseAuditActionFilter("insert")).toBe("insert");
+  expect(parseAuditActionFilter("update")).toBe("update");
+  expect(parseAuditActionFilter("delete")).toBe("delete");
+
+  for (const value of ["evil", "__proto__", "constructor", "<script>", ["land_listings"]]) {
+    expect(parseAuditTableFilter(value)).toBe("all");
+  }
+  for (const value of ["evil", "__proto__", "constructor", "<script>", ["insert"]]) {
+    expect(parseAuditActionFilter(value)).toBe("all");
+  }
+});
+
+test("audit values remain plain text and format JSON values", () => {
+  const multiline = "first line\r\nsecond line";
+  expect(formatAuditValue(multiline)).toBe(multiline);
+  expect(formatAuditValue(null)).toBe("(empty)");
+  expect(formatAuditValue(true)).toBe("true");
+  expect(formatAuditValue(42)).toBe("42");
+  expect(formatAuditValue({ status: "draft" })).toBe('{"status":"draft"}');
+  expect(formatAuditValue(["draft", "published"])).toBe('["draft","published"]');
+});
+
+test("audit actor descriptions use short ids and explain external changes", () => {
+  expect(shortAuditId("12345678-90ab-cdef")).toBe("12345678");
+  expect(formatAuditActor("12345678-90ab-cdef", "super_admin")).toBe("Super admin user 12345678");
+  expect(formatAuditActor(null, null)).toBe("Outside the website (for example the Supabase dashboard)");
+});
+
+test("date and time formatting uses the expected Nairobi year and hour", () => {
+  const formatted = formatDateTime("2026-12-02T00:00:00.000Z");
+  expect(formatted).toContain("2026");
+  expect(formatted).toMatch(/\b0?3:00\b/);
+});

@@ -29,3 +29,16 @@ export function formatArea(acres: number): string {
   const squareMetres = Math.round(acres * SQUARE_METRES_PER_ACRE);
   return `${formatAcres(acres)} (about ${squareMetres.toLocaleString("en-US")} m²)`;
 }
+
+/** Format a timestamp using Nairobi time and include its time-zone label. */
+export function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat("en-KE", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Africa/Nairobi",
+    timeZoneName: "short",
+  }).format(new Date(value));
+}

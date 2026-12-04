@@ -16,6 +16,11 @@ export function AdminBar({ staff }: { staff: Staff }) {
           <Link href="/admin/listings" className="font-medium text-primary underline-offset-4 hover:underline">
             Listings
           </Link>
+          {staff.role === "super_admin" && (
+            <Link href="/admin/audit" className="font-medium text-primary underline-offset-4 hover:underline">
+              Audit log
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground">

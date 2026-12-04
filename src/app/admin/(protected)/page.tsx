@@ -49,6 +49,11 @@ export default async function AdminDashboardPage({
             Your account is read-only, so that action was not allowed.
           </p>
         )}
+        {params.error === "super-admin-only" && (
+          <p role="alert" className="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
+            Only super admins can view the audit log.
+          </p>
+        )}
 
         <Group title="Listings">
           <Stat label="Total listings" value={listings.length} />
