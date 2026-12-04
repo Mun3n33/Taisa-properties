@@ -365,7 +365,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files deleted: none.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks.
+- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks. GitHub Actions run 47290460505 (CI #33, commit `ed02c6f`) reported Success; dependency installation, lint/typecheck/build, browser tests, and dependency audit all succeeded.
 - Known issues: Gate 2 real-account browser checks have not been performed; see the checklist in CR-12b. OI-35's audit-details check is pending Gate 2; public-page display of multi-line descriptions remains unverified.
 - Approval: Awaiting Ryan's Gate 2 manual checks; not approved.
 - Recommended next: Wait for Ryan's Gate 2 manual checks and response. Do not merge before approval.
