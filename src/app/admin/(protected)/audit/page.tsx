@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AuditEntryDetails } from "@/components/admin/audit-entry-details";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
@@ -8,6 +7,7 @@ import {
   AUDIT_ACTION_LABELS,
   AUDIT_PAGE_SIZE,
   AUDIT_TABLE_LABELS,
+  auditPageHref,
   formatAuditActor,
   getAuditEntries,
   getAuditListingTitles,
@@ -23,14 +23,8 @@ export const metadata: Metadata = { title: "Audit log" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-function pageHref(page: number, table: string, action: string): string {
-  const params = new URLSearchParams();
-  if (table !== "all") params.set("table", table);
-  if (action !== "all") params.set("action", action);
-  if (page > 1) params.set("page", String(page));
-  const query = params.toString();
-  return query ? `/admin/audit?${query}` : "/admin/audit";
-}
+const secondaryLinkClass =
+  "inline-flex items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted";
 
 function recordLabel(entry: AuditEntry, titles: ReadonlyMap<string, string>): string {
   if (entry.tableName === "land_listings") {
@@ -98,9 +92,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           >
             Filter
           </button>
-          <Link href="/admin/audit" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <a href="/admin/audit" className={secondaryLinkClass}>
             Clear
-          </Link>
+          </a>
         </form>
 
         <p className="mt-5 text-sm text-muted-foreground">
@@ -110,9 +104,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         {isPastLastPage ? (
           <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
             No entries on this page.{" "}
-            <Link href={pageHref(1, filters.table, filters.action)} className="font-medium text-primary underline">
+            <a href={auditPageHref(1, filters.table, filters.action)} className="font-medium text-primary underline">
               Go to page 1
-            </Link>
+            </a>
           </p>
         ) : count === 0 ? (
           <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
@@ -156,26 +150,24 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           </div>
         )}
 
-        <nav aria-label="Audit log pages" className="mt-5 flex items-center justify-between text-sm">
+        <nav aria-label="Audit log pages" className="mt-5 flex items-center justify-between">
           {filters.page > 1 ? (
-            <Link
-              href={pageHref(filters.page - 1, filters.table, filters.action)}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
+            <a href={auditPageHref(filters.page - 1, filters.table, filters.action)} className={secondaryLinkClass}>
               Previous
-            </Link>
+            </a>
           ) : (
-            <span className="text-muted-foreground">Previous</span>
+            <span aria-disabled="true" className={`${secondaryLinkClass} cursor-not-allowed opacity-50`}>
+              Previous
+            </span>
           )}
           {filters.page < totalPages ? (
-            <Link
-              href={pageHref(filters.page + 1, filters.table, filters.action)}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
+            <a href={auditPageHref(filters.page + 1, filters.table, filters.action)} className={secondaryLinkClass}>
               Next
-            </Link>
+            </a>
           ) : (
-            <span className="text-muted-foreground">Next</span>
+            <span aria-disabled="true" className={`${secondaryLinkClass} cursor-not-allowed opacity-50`}>
+              Next
+            </span>
           )}
         </nav>
       </Container>

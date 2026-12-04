@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   AUDIT_ACTION_LABELS,
   AUDIT_TABLE_LABELS,
+  auditPageHref,
   formatAuditActor,
   formatAuditValue,
   parseAuditActionFilter,
@@ -14,6 +15,14 @@ import { formatDateTime } from "../src/lib/format";
 test("audit table and action codes have readable labels", () => {
   expect(AUDIT_TABLE_LABELS).toEqual({ land_listings: "Listing", development_plots: "Plot" });
   expect(AUDIT_ACTION_LABELS).toEqual({ insert: "Added", update: "Changed", delete: "Removed" });
+});
+
+test("audit pagination links set the page and preserve valid filters", () => {
+  expect(auditPageHref(1, "all", "all")).toBe("/admin/audit");
+  expect(auditPageHref(2, "land_listings", "update")).toBe(
+    "/admin/audit?table=land_listings&action=update&page=2",
+  );
+  expect(auditPageHref(1, "development_plots", "all")).toBe("/admin/audit?table=development_plots");
 });
 
 test("audit page parsing accepts positive whole numbers and defaults invalid values to page one", () => {

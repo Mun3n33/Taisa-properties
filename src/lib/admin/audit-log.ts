@@ -56,6 +56,15 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   delete: "Removed",
 };
 
+export function auditPageHref(page: number, table: AuditTableFilter, action: AuditActionFilter): string {
+  const params = new URLSearchParams();
+  if (table !== "all") params.set("table", table);
+  if (action !== "all") params.set("action", action);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/admin/audit?${query}` : "/admin/audit";
+}
+
 export function parseAuditPage(value: unknown): number {
   const candidate = Array.isArray(value) ? value[0] : value;
   if (typeof candidate !== "string" || !/^\d+$/.test(candidate)) return 1;
