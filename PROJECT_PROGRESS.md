@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/audit-log-page` (CR-12b Stage 2 approved by Ryan; awaiting fast-forward merge) |
-| Approved baseline | `main` includes CR-12b Stage 1, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-03 |
+| Branch | `main` (CR-12b Stage 2 approved and fast-forward merged) |
+| Approved baseline | `main` includes CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-04 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -23,7 +23,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging; the super-admin audit viewer is approved on `feat/audit-log-page`, awaiting merge; listing editing is not implemented |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging with a super-admin audit viewer; listing editing is not implemented |
 
 ## Status words and completion rule
 
@@ -365,11 +365,11 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files deleted: none.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks. For the pagination-control fix, targeted lint and `npm.cmd run typecheck` passed, the isolated audit-helper Playwright run passed 7 tests, `npm.cmd audit` found 0 vulnerabilities, and `git diff --check` passed. The default local Playwright invocation could not start because port 3000 was already in use. GitHub Actions run 47304850464 (CI #35, commit `5b5c595`) reported Success; dependency installation, lint/typecheck/build, browser tests, and dependency audit all succeeded.
+- Tests performed: `npm.cmd run test:e2e -- tests/admin.spec.ts` passed 5 tests; `npm.cmd run check` passed lint, typecheck and build, with `/admin/audit` shown as dynamic; `npm.cmd run test:e2e` passed 55 tests; `npm.cmd audit` found 0 vulnerabilities; `npm.cmd run verify:db` reported ALL PASS with 9 checks. For the pagination-control fix, targeted lint and `npm.cmd run typecheck` passed, the isolated audit-helper Playwright run passed 7 tests, `npm.cmd audit` found 0 vulnerabilities, and `git diff --check` passed. The default local Playwright invocation could not start because port 3000 was already in use. GitHub Actions runs 47304850464 (CI #35, commit `5b5c595`) and 47305578111 (CI #36, commit `4c4462f`) reported Success; dependency installation, lint/typecheck/build, browser tests, and dependency audit all succeeded.
 - Known issues: OI-35 remains open only for verifying multi-line descriptions on the public listing page; the audit Details line-break check was completed at Gate 2.
 - Approval: Approved by Ryan after Gate 2 manual checks, 2026-12-04.
-- Recommended next: Fast-forward merge this branch to `main`. CR-13 (listing editing) is next; no CR-13 brief exists yet, so do not begin implementation until its scope is approved.
-- Commits: Feature and tests `b65bb7f`; Stage 2 documentation `ed02c6f`; Stage 2 CI result `a47d68c`; audit pagination fix `5b5c595`.
+- Recommended next: Prepare the CR-13 listing-editing brief; stop for Ryan's scope approval before implementation.
+- Commits: Feature and tests `b65bb7f`; Stage 2 documentation `ed02c6f`; Stage 2 CI result `a47d68c`; audit pagination fix `5b5c595`; approval `4c4462f`; fast-forward merged to `main` and pushed at `4c4462f` on 2026-12-04.
 
 ## Dependencies
 
