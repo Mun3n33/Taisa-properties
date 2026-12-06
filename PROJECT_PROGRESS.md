@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-04
+Last updated: 2026-12-06
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -17,7 +17,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/audit` (plus the generated icon routes) |
 | Automated tests | 55 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, and draft saving; they use sample data by default (see D-40 to run them against the database) |
-| Security audit | `npm audit` reported 0 vulnerabilities after the minimatch pin on 2026-12-02; CI fails the audit step on any new high advisory |
+| Security audit | `npm audit` reported 0 vulnerabilities after pinning minimatch 11.0.10 on 2026-12-06; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
@@ -59,6 +59,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
+| Post-CR-12a: update minimatch override to 11.0.10 | Verified | Ryan approved the pin bump, 2026-12-06 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 
@@ -341,6 +342,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: CR-12b (a read-only audit page for super admins).
 - Commits: one fix commit on `fix/minimatch-audit`, plus a docs commit.
 
+### Post-CR-12a fix: update minimatch override to 11.0.10
+- Phase / feature: Maintenance
+- Status: Verified
+- What was implemented: Updated the temporary `minimatch` override under `@typescript-eslint/typescript-estree` from 11.0.9 to 11.0.10 to address GHSA-3924-r96c-gp9w.
+- Files created: none.
+- Files modified: `package.json`, `package-lock.json`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none; the existing nested `minimatch` dependency was updated.
+- Database changes: none.
+- Tests performed: On 2026-12-06, `npm.cmd audit` found 0 vulnerabilities, `npm.cmd run check` passed lint, typecheck and build, and `npm.cmd run test:e2e` passed 55 tests with 1 skipped. `npm.cmd run verify:db` first could not find `.env.local` in the clean fix worktree; rerun from the original project root reported ALL PASS with 9 checks.
+- Known issues: One Playwright test was skipped by the suite.
+- Approval: Ryan approved the pin bump on 2026-12-06; branch gate pending.
+- Recommended next: Wait for Ryan at this branch gate; CR-13 remains paused.
+- Commits: `b628d96` (dependency pin); verification and progress recorded on this branch.
+
 ### CR-12b Stage 1: Admin hardening and housekeeping
 - Phase / feature: Phase 4, listing management (administrative accountability)
 - Status: Approved
@@ -411,7 +427,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | D-03 | `main` is the approved baseline; use `feat/`, `chore/`, and `docs/` branches with `--ff-only` merges | Established by CR-03 and CR-04 workflow | If the workflow is explicitly changed |
 | D-04 | Use `npm.cmd`, `git --no-pager`, and explicit native-command exit checks on Windows | Repository briefs require these conventions | If the supported environment changes |
 | D-05 | `npm run check` is the standard lint, typecheck, and build gate; Playwright runs with `npm run test:e2e` | Verified in `package.json` | If scripts are changed |
-| D-06 | Keep the `minimatch` override temporarily, pinned exactly to 11.0.9 | A loose range let the lockfile sit inside an advisory range (2026-12-02) and would pick a release under two weeks old; the exact pin audits clean | When `typescript-eslint` is upgraded, or when a new minimatch advisory appears |
+| D-06 | Keep the `minimatch` override temporarily, pinned exactly to 11.0.10 | The advisory covers the old pin; 11.0.10 was published 2026-11-30, younger than the two-week preference. Its only runtime change is the fix, and it adds no dependencies or install scripts. Revisit when `typescript-eslint` is upgraded (2026-12-06). | When `typescript-eslint` is upgraded, or when a new minimatch advisory appears |
 | D-07 | Keep `refs/agents/<session-id>/checkpoints/turn/*` refs | The environment recreates them; deletion is not durable and they may be undo points (unconfirmed) | If the agent environment changes |
 | D-08 | Merge feature branches into `main` only after Ryan replies `APPROVED` | CR-04 establishes this approval gate | If Ryan changes the workflow |
 | D-09 | Use Playwright for end-to-end tests; the first test covers the homepage | Verified in `playwright.config.ts` and `tests/homepage.spec.ts` | When test needs expand |
