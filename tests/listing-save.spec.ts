@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { validateListingForm, type ListingFormValues } from "../src/lib/admin/listing-form";
 import { toListingRow } from "../src/lib/admin/listing-row";
 import { lookupMessage } from "../src/lib/admin/lookup";
+import { isUuid } from "../src/lib/admin/uuid";
 
 // Plain-function tests: no browser, no sign-in, no database. All text is made-up test data.
 
@@ -80,4 +81,14 @@ test("lookupMessage ignores values that are not a single string", () => {
   expect(lookupMessage(table, undefined)).toBeUndefined();
   expect(lookupMessage(table, ["created", "created"])).toBeUndefined();
   expect(lookupMessage(table, 5)).toBeUndefined();
+});
+
+test("isUuid accepts hexadecimal UUIDs in either case and rejects malformed values", () => {
+  const valid = "a1b2c3d4-e5f6-4a1b-8c2d-3e4f5a6b7c8d";
+  expect(isUuid(valid)).toBe(true);
+  expect(isUuid(valid.toUpperCase())).toBe(true);
+
+  for (const invalid of ["", "1234", `${valid}x`, `g${valid.slice(1)}`]) {
+    expect(isUuid(invalid)).toBe(false);
+  }
 });

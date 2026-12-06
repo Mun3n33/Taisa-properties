@@ -3,8 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import { createSupabaseSessionClient, isAuthConfigured } from "@/lib/supabase/session";
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from "@/lib/admin/uuid";
 
 export async function signIn(formData: FormData) {
   if (!isAuthConfigured()) redirect("/admin/login");
@@ -40,7 +39,7 @@ export async function setPublicationStatus(formData: FormData) {
 
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
-  if (!UUID_PATTERN.test(id) || (status !== "published" && status !== "draft")) {
+  if (!isUuid(id) || (status !== "published" && status !== "draft")) {
     redirect("/admin/listings?error=invalid");
   }
 
