@@ -59,7 +59,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-11: end-to-end tests work with the database and real listings | Approved | Approved by Ryan, 2026-12-01 |
 | CR-12a: Audit log table and triggers | Approved | Approved by Ryan, 2026-12-02 |
 | Post-CR-12a: pin the minimatch override to 11.0.9 (audit fix) | Approved | Approved by Ryan, 2026-12-02 |
-| Post-CR-12a: update minimatch override to 11.0.10 | Verified | Ryan approved the pin bump, 2026-12-06 |
+| Post-CR-12a: update minimatch override to 11.0.10 | Approved | Approved by Ryan, 2026-12-06 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 
@@ -344,7 +344,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### Post-CR-12a fix: update minimatch override to 11.0.10
 - Phase / feature: Maintenance
-- Status: Verified
+- Status: Approved
 - What was implemented: Updated the temporary `minimatch` override under `@typescript-eslint/typescript-estree` from 11.0.9 to 11.0.10 to address GHSA-3924-r96c-gp9w.
 - Files created: none.
 - Files modified: `package.json`, `package-lock.json`, `PROJECT_PROGRESS.md`.
@@ -353,8 +353,8 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Database changes: none.
 - Tests performed: On 2026-12-06, `npm.cmd audit` found 0 vulnerabilities, `npm.cmd run check` passed lint, typecheck and build, and `npm.cmd run test:e2e` passed 55 tests with 1 skipped. `npm.cmd run verify:db` first could not find `.env.local` in the clean fix worktree; rerun from the original project root reported ALL PASS with 9 checks.
 - Known issues: One Playwright test was skipped by the suite.
-- Approval: Ryan approved the pin bump on 2026-12-06; branch gate pending.
-- Recommended next: Wait for Ryan at this branch gate; CR-13 remains paused.
+- Approval: Approved by Ryan, 2026-12-06.
+- Recommended next: CR-13 remains paused; await Ryan's direction before starting it.
 - Commits: `b628d96` (dependency pin); verification and progress recorded on this branch.
 
 ### CR-12b Stage 1: Admin hardening and housekeeping
