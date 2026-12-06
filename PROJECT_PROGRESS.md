@@ -16,7 +16,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/audit` (plus the generated icon routes) |
-| Automated tests | 55 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, and draft saving; they use sample data by default (see D-40 to run them against the database) |
+| Automated tests | 57 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and UUID validation; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities after pinning minimatch 11.0.10 on 2026-12-06; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
@@ -62,6 +62,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-12a: update minimatch override to 11.0.10 | Approved | Approved by Ryan, 2026-12-06 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
+| CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Verified | Gate 1 pending Ryan approval |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -387,6 +388,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Prepare the CR-13 listing-editing brief; stop for Ryan's scope approval before implementation.
 - Commits: Feature and tests `b65bb7f`; Stage 2 documentation `ed02c6f`; Stage 2 CI result `a47d68c`; audit pagination fix `5b5c595`; approval `4c4462f`; fast-forward merged to `main` and pushed at `4c4462f` on 2026-12-04.
 
+### CR-13 Stage 1: Share listing form fields, UUID check and housekeeping
+- Phase / feature: Phase 4, listing management (listing edit groundwork)
+- Status: Verified
+- What was implemented: Moved shared listing form controls and error messages into `ListingFormFields`, kept the Add listing behavior, centralized UUID validation, and recorded Stage 1 housekeeping. No listing-edit screens or behavior were added.
+- Files created: `docs/change-requests/CR-13.md`, `src/components/admin/listing-form-fields.tsx`, `src/lib/admin/uuid.ts`.
+- Files modified: `src/components/admin/listing-create-form.tsx`, `src/app/admin/actions.ts`, `tests/listing-save.spec.ts`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: On 2026-12-06 before changes, `npm.cmd run check` passed, Playwright passed 56 of 56 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed lint, typecheck and build; Playwright passed 57 of 57 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
+- Known issues: Gate 1 signed-in admin checks remain for Ryan.
+- Approval: Gate 1 pending Ryan's manual checks and approval.
+- Recommended next: Complete Gate 1, then wait for Ryan's approval before merging. Do not start Stage 2.
+- Commits: brief `8820d13`; implementation `71f9998`; progress record in this commit.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -508,6 +524,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-38 | Audit table filters need maintenance as new tables are added | New audit-triggered tables will not automatically appear in the table filter | Add each new table to the filter allow-list and label map when adding its audit trigger (OI-33) | With each new table |
 | OI-39 | The audit viewer loads only one page of entries | The total count is exact, but large logs may make counting and paging less efficient | Revisit the query and pagination if the log grows large | As the log grows |
 | OI-40 | Listing titles are best-effort; plot rows do not get a lookup | Earlier listing-change rows may show a short id, and plots do not have a title lookup until plot management exists | Keep the short-id fallback; consider plot lookups when plot management is built | CR-13 or later |
+| OI-41 | The audit viewer shows an empty counter and Previous link for a page past the last page | Directly editing the URL can reach an empty page | Hide the counter and pager past the last page, in a later small change request | Later change request |
 
 ## Roadmap status
 
@@ -588,8 +605,8 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. Complete Gate 2 manual checks for CR-12b Stage 2, then wait for Ryan's approval before merging.
-2. **CR-13:** Listing editing, followed by **CR-14:** archive or delete workflows.
+1. **CR-13 Stage 1:** Complete Gate 1 manual checks, then wait for Ryan's approval before merging.
+2. **CR-13 Stage 2:** Begin only after Stage 1 is approved and merged, when Ryan directs; then **CR-14:** archive or delete workflows.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
 5. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
