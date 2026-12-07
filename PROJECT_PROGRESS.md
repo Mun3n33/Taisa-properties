@@ -62,7 +62,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | Post-CR-12a: update minimatch override to 11.0.10 | Approved | Approved by Ryan, 2026-12-06 |
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
-| CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Verified | Gate 1 pending Ryan approval |
+| CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Approved | Approved by Ryan, 2026-12-07 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -390,7 +390,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### CR-13 Stage 1: Share listing form fields, UUID check and housekeeping
 - Phase / feature: Phase 4, listing management (listing edit groundwork)
-- Status: Verified
+- Status: Approved
 - What was implemented: Moved shared listing form controls and error messages into `ListingFormFields`, kept the Add listing behavior, centralized UUID validation, and recorded Stage 1 housekeeping. No listing-edit screens or behavior were added.
 - Files created: `docs/change-requests/CR-13.md`, `src/components/admin/listing-form-fields.tsx`, `src/lib/admin/uuid.ts`.
 - Files modified: `src/components/admin/listing-create-form.tsx`, `src/app/admin/actions.ts`, `tests/listing-save.spec.ts`, `PROJECT_PROGRESS.md`.
@@ -399,9 +399,9 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Database changes: none.
 - Tests performed: On 2026-12-06 before changes, `npm.cmd run check` passed, Playwright passed 56 of 56 tests, `npm.cmd audit` found 0 vulnerabilities, and `npm.cmd run verify:db` reported ALL PASS with 9 checks. After changes, `npm.cmd run check` passed lint, typecheck and build; Playwright passed 57 of 57 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
 - Known issues: Gate 1 signed-in admin checks remain for Ryan.
-- Approval: Gate 1 pending Ryan's manual checks and approval.
-- Recommended next: Complete Gate 1, then wait for Ryan's approval before merging. Do not start Stage 2.
-- Commits: brief `8820d13`; implementation `71f9998`; progress record in this commit.
+- Approval: Approved by Ryan after Gate 1, 2026-12-07.
+- Recommended next: Stop after the Stage 1 merge; begin Stage 2 only when Ryan directs.
+- Commits: brief `8820d13`; implementation `71f9998`; Stage 1 verification `194f159`; approval record in this commit.
 
 ## Dependencies
 
