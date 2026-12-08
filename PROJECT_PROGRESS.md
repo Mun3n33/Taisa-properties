@@ -417,7 +417,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Known issues: Gate 2 signed-in browser checks remain for Ryan. The exact-timestamp concurrent-edit behavior has not yet been verified in the live admin UI.
 - Approval: Gate 2 pending Ryan's manual checks and approval.
 - Recommended next: Complete Gate 2 and wait for Ryan's approval. Do not start another feature.
-- Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`. GitHub CI run #46 for `be1229f` succeeded; CI for the follow-up push is pending.
+- Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`; verification log correction `ee67ca7`. GitHub CI run #46 for `be1229f` and run #47 for `ee67ca7` both succeeded.
 
 ## Dependencies
 
