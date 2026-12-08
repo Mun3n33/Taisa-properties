@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/listing-edit` (CR-13 Stage 2 awaiting Gate 2) |
-| Approved baseline | `main` includes CR-13 Stage 1, CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-07 |
+| Branch | `feat/listing-edit` (CR-13 Stage 2 approved; ready for fast-forward merge) |
+| Approved baseline | `main` includes CR-13 Stage 1, CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; CR-13 Stage 2 is approved on `feat/listing-edit` and ready to merge |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -23,7 +23,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, and listing editing implemented pending CR-13 Gate 2 |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, and CR-13 Stage 2 listing editing approved |
 
 ## Status words and completion rule
 
@@ -63,7 +63,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 | CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Approved | Approved by Ryan, 2026-12-07 |
-| CR-13 Stage 2: Edit a listing | Verified | Gate 2 pending Ryan's manual checks and approval |
+| CR-13 Stage 2: Edit a listing | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-08 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -406,7 +406,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### CR-13 Stage 2: Edit a listing
 - Phase / feature: Phase 4, listing management (listing editing)
-- Status: Verified
+- Status: Approved
 - What was implemented: Added an admin-only edit page and form for non-sample, non-archived listings; preserved listing type and slug; allow-listed update columns; added no-op detection, stale-edit protection using the loaded `updated_at`, published-save messaging, and Edit links for eligible staff.
 - Files created: `src/lib/admin/listing-edit.ts`, `src/lib/admin/edit-listing-state.ts`, `src/components/admin/listing-edit-form.tsx`, `src/app/admin/(protected)/listings/[id]/edit/page.tsx`, `tests/listing-update.spec.ts`.
 - Files modified: `src/lib/admin/listings.ts`, `src/app/admin/listing-actions.ts`, `src/components/admin/listing-form-fields.tsx`, `src/app/admin/(protected)/listings/page.tsx`, `tests/admin.spec.ts`, `README.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
@@ -414,9 +414,9 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Dependencies added: none.
 - Database changes: none.
 - Tests performed: On 2026-12-08, after the stale-save remount fix, `npm.cmd run check` passed lint, typecheck and build, and the build route table showed `/admin/listings/[id]/edit` as dynamic (`ƒ`); `npm.cmd run test:e2e` passed 65 of 65 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
-- Known issues: Gate 2 signed-in browser checks remain for Ryan. The exact-timestamp concurrent-edit behavior has not yet been verified in the live admin UI.
-- Approval: Gate 2 pending Ryan's manual checks and approval.
-- Recommended next: Complete Gate 2 and wait for Ryan's approval. Do not start another feature.
+- Known issues: OI-42 remains an optional database-hardening item for a separate change request.
+- Approval: Approved by Ryan after Gate 2 manual checks, 2026-12-08.
+- Recommended next: Wait for Ryan's direction before starting another feature.
 - Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`; verification log correction `ee67ca7`. GitHub CI run #46 for `be1229f` and run #47 for `ee67ca7` both succeeded.
 
 ## Dependencies
@@ -567,7 +567,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging and CR-13 Stage 1 approved; Stage 2 implemented pending Gate 2; images, developments and plots remain) |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging and CR-13 Stages 1-2 approved; images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -627,7 +627,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-13 Stage 2:** Complete Gate 2 manual checks, then wait for Ryan's approval before merging.
+1. **CR-13 Stage 2:** Fast-forward the approved branch into `main`.
 2. Begin another feature only when Ryan directs; **CR-14** is the next listing-management brief.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
