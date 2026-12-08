@@ -413,11 +413,11 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files deleted: none.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: On 2026-12-08, `npm.cmd run check` passed lint, typecheck and build, and the build route table showed `/admin/listings/[id]/edit` as dynamic (`ƒ`); `npm.cmd run test:e2e` passed 65 of 65 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
+- Tests performed: On 2026-12-08, after the stale-save remount fix, `npm.cmd run check` passed lint, typecheck and build, and the build route table showed `/admin/listings/[id]/edit` as dynamic (`ƒ`); `npm.cmd run test:e2e` passed 65 of 65 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
 - Known issues: Gate 2 signed-in browser checks remain for Ryan. The exact-timestamp concurrent-edit behavior has not yet been verified in the live admin UI.
 - Approval: Gate 2 pending Ryan's manual checks and approval.
 - Recommended next: Complete Gate 2 and wait for Ryan's approval. Do not start another feature.
-- Commits: Implementation and verification on `feat/listing-edit`; branch CI pending.
+- Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`. GitHub CI run #46 for `be1229f` succeeded; CI for the follow-up push is pending.
 
 ## Dependencies
 
