@@ -46,7 +46,7 @@ export default async function EditListingPage({
             This listing is published. Saving changes updates the public page straight away.
           </p>
         )}
-        <ListingEditForm listing={listing} />
+        <ListingEditForm key={listing.updated_at} listing={listing} />
       </Container>
     </Section>
   );
