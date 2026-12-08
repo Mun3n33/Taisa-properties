@@ -4,6 +4,9 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { CreateListingState } from "@/lib/admin/create-listing-state";
+import type { EditListingState } from "@/lib/admin/edit-listing-state";
+import { getAdminListingForEdit, type AdminListingForEdit } from "@/lib/admin/listings";
+import { listingHasChanges, toListingUpdate } from "@/lib/admin/listing-edit";
 import {
   readListingFormValues,
   slugify,
@@ -12,6 +15,7 @@ import {
 } from "@/lib/admin/listing-form";
 import { toListingRow, type ListingRow } from "@/lib/admin/listing-row";
 import { createSupabaseSessionClient } from "@/lib/supabase/session";
+import { isUuid } from "@/lib/admin/uuid";
 
 // How many web addresses to try (my-land, my-land-2, my-land-3 ...) before giving up.
 const MAX_SLUG_ATTEMPTS = 10;
@@ -72,4 +76,105 @@ export async function createListing(
   }
 
   return { attempt, values, errors: {}, formError: NO_FREE_SLUG_MESSAGE };
+}
+
+const EDIT_NO_PERMISSION_MESSAGE = "You do not have permission to edit listings. Nothing was saved.";
+const EDIT_SAVE_FAILED_MESSAGE = "The changes could not be saved. Nothing was saved. Please try again.";
+const EDIT_STALE_MESSAGE =
+  "This listing was changed by someone else after you opened it. Nothing was saved. Open the latest version, then make your changes again.";
+
+function editFailure(
+  previous: EditListingState,
+  values: ReturnType<typeof readListingFormValues>,
+  formError: string,
+  stale = false,
+): EditListingState {
+  return {
+    attempt: previous.attempt + 1,
+    values,
+    errors: {},
+    formError,
+    stale,
+  };
+}
+
+export async function updateListing(
+  previous: EditListingState,
+  formData: FormData,
+): Promise<EditListingState> {
+  await requireAdmin();
+
+  const id = formData.get("id");
+  const loadedAt = formData.get("loadedAt");
+  if (
+    typeof id !== "string" ||
+    !isUuid(id) ||
+    typeof loadedAt !== "string" ||
+    loadedAt.length === 0 ||
+    loadedAt.length > 64
+  ) {
+    redirect("/admin/listings?error=invalid");
+  }
+
+  const submittedValues = readListingFormValues(formData);
+  let stored: AdminListingForEdit | null;
+  try {
+    stored = await getAdminListingForEdit(id);
+  } catch (caught) {
+    console.error("updateListing: could not load listing", caught);
+    return editFailure(previous, submittedValues, EDIT_SAVE_FAILED_MESSAGE);
+  }
+
+  if (!stored) redirect("/admin/listings?error=not-saved");
+  if (stored.is_sample) redirect("/admin/listings?error=sample-locked");
+  if (stored.publication_status === "archived") redirect("/admin/listings?error=archived-locked");
+
+  const values = { ...submittedValues, kind: stored.kind };
+  const result = validateListingForm(values);
+  const attempt = previous.attempt + 1;
+  if (!result.ok) {
+    return { attempt, values: result.values, errors: result.errors, formError: null, stale: false };
+  }
+
+  if (!listingHasChanges(stored, result.listing)) {
+    redirect("/admin/listings?saved=unchanged");
+  }
+
+  let updateData: { id: string }[] | null;
+  try {
+    const supabase = await createSupabaseSessionClient();
+    const { data, error } = await supabase
+      .from("land_listings")
+      .update(toListingUpdate(result.listing))
+      .eq("id", id)
+      .eq("updated_at", loadedAt)
+      .select("id");
+    if (error) {
+      if (error.code === "42501") {
+        return editFailure(previous, values, EDIT_NO_PERMISSION_MESSAGE);
+      }
+      console.error("updateListing: update failed", error.code, error.message);
+      return editFailure(previous, values, EDIT_SAVE_FAILED_MESSAGE);
+    }
+    updateData = data;
+  } catch (caught) {
+    console.error("updateListing: update threw", caught);
+    return editFailure(previous, values, EDIT_SAVE_FAILED_MESSAGE);
+  }
+
+  if (updateData && updateData.length > 0) {
+    redirect(`/admin/listings?saved=${stored.publication_status === "published" ? "updated-live" : "updated"}`);
+  }
+
+  let latest: AdminListingForEdit | null;
+  try {
+    latest = await getAdminListingForEdit(id);
+  } catch (caught) {
+    console.error("updateListing: could not check listing after empty update", caught);
+    return editFailure(previous, values, EDIT_SAVE_FAILED_MESSAGE);
+  }
+
+  if (!latest) redirect("/admin/listings?error=not-saved");
+  if (latest.updated_at !== loadedAt) return editFailure(previous, values, EDIT_STALE_MESSAGE, true);
+  return editFailure(previous, values, EDIT_NO_PERMISSION_MESSAGE);
 }

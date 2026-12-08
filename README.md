@@ -56,6 +56,8 @@ To run the browser tests against sample data, set `$env:LISTINGS_SOURCE='sample'
 
 Staff sign in at `/admin/login`. Accounts are created by the site owner in the Supabase dashboard (public sign-up is switched off), and each account needs a row in the `profiles` table that gives it a role: `super_admin` or `admin` (can publish and unpublish listings) or `viewer` (read-only).
 
+Admins can edit non-sample, non-archived listings. A listing's type and web address stay fixed; edits to published listings appear on the public page immediately.
+
 Super admins can review the read-only audit log for listings and plots at `/admin/audit`.
 
 To create the first super admin: add the user in the Supabase dashboard (Authentication, Users, Add user, tick Auto Confirm User), then run this in the SQL Editor with the real email:

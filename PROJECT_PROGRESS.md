@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-06
+Last updated: 2026-12-08
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -9,21 +9,21 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-12b Stage 2 approved and fast-forward merged) |
-| Approved baseline | `main` includes CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-04 |
+| Branch | `feat/listing-edit` (CR-13 Stage 2 awaiting Gate 2) |
+| Approved baseline | `main` includes CR-13 Stage 1, CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; in sync with `origin/main` on 2026-12-07 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
-| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/audit` (plus the generated icon routes) |
-| Automated tests | 57 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, and UUID validation; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
+| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/listings/[id]/edit`, `/admin/audit` (plus the generated icon routes) |
+| Automated tests | 65 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including listing edit and `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, UUID validation, and listing-edit helpers; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities after pinning minimatch 11.0.10 on 2026-12-06; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, and database audit logging with a super-admin audit viewer; listing editing is not implemented |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, and listing editing implemented pending CR-13 Gate 2 |
 
 ## Status words and completion rule
 
@@ -63,6 +63,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-12b Stage 1: Admin hardening and housekeeping | Approved | Approved by Ryan, 2026-12-03 |
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 | CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Approved | Approved by Ryan, 2026-12-07 |
+| CR-13 Stage 2: Edit a listing | Verified | Gate 2 pending Ryan's manual checks and approval |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -403,6 +404,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Stop after the Stage 1 merge; begin Stage 2 only when Ryan directs.
 - Commits: brief `8820d13`; implementation `71f9998`; Stage 1 verification `194f159`; approval record in this commit.
 
+### CR-13 Stage 2: Edit a listing
+- Phase / feature: Phase 4, listing management (listing editing)
+- Status: Verified
+- What was implemented: Added an admin-only edit page and form for non-sample, non-archived listings; preserved listing type and slug; allow-listed update columns; added no-op detection, stale-edit protection using the loaded `updated_at`, published-save messaging, and Edit links for eligible staff.
+- Files created: `src/lib/admin/listing-edit.ts`, `src/lib/admin/edit-listing-state.ts`, `src/components/admin/listing-edit-form.tsx`, `src/app/admin/(protected)/listings/[id]/edit/page.tsx`, `tests/listing-update.spec.ts`.
+- Files modified: `src/lib/admin/listings.ts`, `src/app/admin/listing-actions.ts`, `src/components/admin/listing-form-fields.tsx`, `src/app/admin/(protected)/listings/page.tsx`, `tests/admin.spec.ts`, `README.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: On 2026-12-08, `npm.cmd run check` passed lint, typecheck and build, and the build route table showed `/admin/listings/[id]/edit` as dynamic (`ƒ`); `npm.cmd run test:e2e` passed 65 of 65 tests; `npm.cmd audit` found 0 vulnerabilities; and `git diff --check` passed.
+- Known issues: Gate 2 signed-in browser checks remain for Ryan. The exact-timestamp concurrent-edit behavior has not yet been verified in the live admin UI.
+- Approval: Gate 2 pending Ryan's manual checks and approval.
+- Recommended next: Complete Gate 2 and wait for Ryan's approval. Do not start another feature.
+- Commits: Implementation and verification on `feat/listing-edit`; branch CI pending.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -479,6 +495,11 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | D-42 | Tables that hold personal data (customers, enquiries, chat messages) get audit triggers that record which fields changed, never the values. Listings and plots hold no personal data, so they log values. | CR-12a | Phase 6 |
 | D-43 | Admin routes are always dynamically rendered because admin pages depend on who is signed in, including builds without Supabase settings. | CR-12b Stage 1 | If admin rendering requirements change |
 | D-44 | The audit viewer is super-admin-only, uses the session client and allow-listed GET filters, loads 25 rows per page with an exact count, renders values as text, and shows Nairobi time; it assumes a Kenyan business as in D-23. | CR-12b Stage 2 | If audit-page requirements change |
+| D-45 | Listing type cannot be changed in the edit form. | Development plots depend on listing identity and kind; changing kind could invalidate plots or require clearing parcel data. | If the listing model changes |
+| D-46 | A listing's slug stays fixed when its title changes. | Existing public links have no redirect mechanism. | If redirects are introduced |
+| D-47 | Saving edits to a published listing updates the public page immediately, with a notice on the edit page. | Public listing routes render dynamically; staged publishing is outside this feature. | If a preview or staging workflow is added |
+| D-48 | Sample and archived listings cannot be edited; the page and action refuse them. | Sample seed data must stay unchanged, and archived listings are not active inventory. | If sample conversion or archived restoration is designed |
+| D-49 | A second concurrent edit is refused when `updated_at` changed since the edit page loaded. | Prevents a later save from silently overwriting another staff member's changes. | If concurrency handling changes |
 
 ## Open items
 
@@ -525,6 +546,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | OI-39 | The audit viewer loads only one page of entries | The total count is exact, but large logs may make counting and paging less efficient | Revisit the query and pagination if the log grows large | As the log grows |
 | OI-40 | Listing titles are best-effort; plot rows do not get a lookup | Earlier listing-change rows may show a short id, and plots do not have a title lookup until plot management exists | Keep the short-id fallback; consider plot lookups when plot management is built | CR-13 or later |
 | OI-41 | The audit viewer shows an empty counter and Previous link for a page past the last page | Directly editing the URL can reach an empty page | Hide the counter and pager past the last page, in a later small change request | Later change request |
+| OI-42 | `authenticated` has a table-wide update grant on `land_listings` | The database grant alone does not restrict updates to the intended listing columns or keep `kind` fixed | Optional hardening is column-level grants or a trigger that keeps `kind` fixed; needs a migration, so a separate change request if wanted | Separate change request |
 
 ## Roadmap status
 
@@ -545,7 +567,7 @@ Reason: temporary security workaround, pinned exactly to 11.0.9 on 2026-12-02 af
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation and audit logging approved; editing, images, developments and plots remain) |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging and CR-13 Stage 1 approved; Stage 2 implemented pending Gate 2; images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -605,8 +627,8 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-13 Stage 1:** Complete Gate 1 manual checks, then wait for Ryan's approval before merging.
-2. **CR-13 Stage 2:** Begin only after Stage 1 is approved and merged, when Ryan directs; then **CR-14:** archive or delete workflows.
+1. **CR-13 Stage 2:** Complete Gate 2 manual checks, then wait for Ryan's approval before merging.
+2. Begin another feature only when Ryan directs; **CR-14** is the next listing-management brief.
 3. **Image uploads:** Supabase Storage.
 4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
 5. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).

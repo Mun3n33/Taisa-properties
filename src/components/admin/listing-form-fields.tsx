@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import type { CreateListingState } from "@/lib/admin/create-listing-state";
 import { LIMITS, type ListingFormField } from "@/lib/admin/listing-form";
 import { CATEGORY_LABELS, KIND_LABELS, STATUS_LABELS } from "@/lib/listings/labels";
-import { LAND_CATEGORIES, type PlotStatus } from "@/lib/listings/types";
+import { LAND_CATEGORIES, type ListingKind, type PlotStatus } from "@/lib/listings/types";
 
 const PARCEL_STATUSES: PlotStatus[] = ["available", "reserved", "sold"];
 
@@ -152,31 +152,42 @@ function SelectField({
 
 // All the fields. The parent gives this component a new key after each submission so
 // it rebuilds from the values the server sent back (React would otherwise reset dropdowns).
-function FormFields({ state }: { state: Pick<CreateListingState, "values" | "errors"> }) {
+function FormFields({
+  state,
+  lockedKind,
+}: {
+  state: Pick<CreateListingState, "values" | "errors">;
+  lockedKind?: ListingKind;
+}) {
   const { values, errors } = state;
-
-  // Only used to show or hide the parcel fields; the dropdown itself is a normal HTML field.
-  const [kind, setKind] = useState(values.kind === "development" ? "development" : "parcel");
+  const [selectedKind, setSelectedKind] = useState<ListingKind>(
+    values.kind === "development" ? "development" : "parcel",
+  );
+  const kind = lockedKind ?? selectedKind;
   const isParcel = kind === "parcel";
 
   return (
     <div className="space-y-5">
-      <SelectField
-        id="kind"
-        label="Type"
-        hint={
-          isParcel
-            ? "A single piece of land that is not part of a development."
-            : "Land divided into plots. Plots are added later, and each plot has its own size and price."
-        }
-        error={errors.kind}
-        defaultValue={values.kind === "development" ? "development" : "parcel"}
-        options={[
-          { value: "parcel", label: KIND_LABELS.parcel },
-          { value: "development", label: KIND_LABELS.development },
-        ]}
-        onChange={setKind}
-      />
+      {!lockedKind && (
+        <SelectField
+          id="kind"
+          label="Type"
+          hint={
+            isParcel
+              ? "A single piece of land that is not part of a development."
+              : "Land divided into plots. Plots are added later, and each plot has its own size and price."
+          }
+          error={errors.kind}
+          defaultValue={values.kind === "development" ? "development" : "parcel"}
+          options={[
+            { value: "parcel", label: KIND_LABELS.parcel },
+            { value: "development", label: KIND_LABELS.development },
+          ]}
+          onChange={(value) => {
+            if (value === "parcel" || value === "development") setSelectedKind(value);
+          }}
+        />
+      )}
 
       <TextField
         id="title"
@@ -274,9 +285,11 @@ function FormFields({ state }: { state: Pick<CreateListingState, "values" | "err
 export function ListingFormFields({
   state,
   formError,
+  lockedKind,
 }: {
   state: Pick<CreateListingState, "values" | "errors">;
   formError?: string | null;
+  lockedKind?: ListingKind;
 }) {
   const problems = (Object.keys(state.errors) as ListingFormField[]).flatMap((field) => {
     const message = state.errors[field];
@@ -309,7 +322,7 @@ export function ListingFormFields({
         </p>
       )}
 
-      <FormFields state={state} />
+      <FormFields state={state} lockedKind={lockedKind} />
     </>
   );
 }

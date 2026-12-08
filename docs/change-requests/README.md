@@ -16,5 +16,6 @@ When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the sou
 | `CR-10.md` | Executed 2026-11-19. Added invite-only staff sign-in, role-based admin authorization, database write policies, publish and unpublish actions, and 30-test sample/database validation. |
 | `CR-11.md` | Executed 2026-12-01. Added admin-only listing creation with shared server-side validation, title-based slug generation with collision suffixes, and draft-only saving. |
 | `CR-12b.md` | Stage 1 and Stage 2 approved (2026-12-04). Added per-request admin rendering, public-repository documentation, and a read-only audit log page restricted to super admins. |
+| `CR-13.md` | Stage 1 approved (2026-12-07); Stage 2 implemented and awaiting Gate 2. Added shared listing form fields and UUID validation, then listing editing for non-sample, non-archived rows. |
 
 New briefs are saved here as `CR-NN.md` before the agent runs them.

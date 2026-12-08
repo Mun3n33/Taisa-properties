@@ -24,11 +24,16 @@ const MESSAGES: Record<string, string> = {
   published: "Listing published. It is now visible to the public.",
   draft: "Listing unpublished. It is now a draft, hidden from the public.",
   created: "Listing saved as a draft. Publish it from this list when it is ready.",
+  updated: "Listing changes saved. It is still a draft.",
+  "updated-live": "Listing changes saved. The public page now shows them.",
+  unchanged: "No changes to save.",
 };
 
 const ERRORS: Record<string, string> = {
   "not-saved": "The change was not saved. You may not have permission, or the listing no longer exists.",
   invalid: "That request was not valid.",
+  "sample-locked": "Sample listings cannot be edited.",
+  "archived-locked": "Archived listings cannot be edited.",
 };
 
 export default async function AdminListingsPage({
@@ -108,25 +113,36 @@ export default async function AdminListingsPage({
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{listing.updatedAt.slice(0, 10)}</td>
                   <td className="px-4 py-3">
-                    {canEdit && listing.publicationStatus !== "archived" ? (
-                      <form action={setPublicationStatus}>
-                        <input type="hidden" name="id" value={listing.id} />
-                        <input
-                          type="hidden"
-                          name="status"
-                          value={listing.publicationStatus === "published" ? "draft" : "published"}
-                        />
-                        <button
-                          type="submit"
-                          aria-label={`${listing.publicationStatus === "published" ? "Unpublish" : "Publish"} ${listing.title}`}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canEdit && !listing.isSample && listing.publicationStatus !== "archived" && (
+                        <Link
+                          href={`/admin/listings/${listing.id}/edit`}
+                          aria-label={`Edit ${listing.title}`}
                           className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
                         >
-                          {listing.publicationStatus === "published" ? "Unpublish" : "Publish"}
-                        </button>
-                      </form>
-                    ) : (
-                      <span className="text-muted-foreground">{canEdit ? "None" : "Read-only"}</span>
-                    )}
+                          Edit
+                        </Link>
+                      )}
+                      {canEdit && listing.publicationStatus !== "archived" ? (
+                        <form action={setPublicationStatus}>
+                          <input type="hidden" name="id" value={listing.id} />
+                          <input
+                            type="hidden"
+                            name="status"
+                            value={listing.publicationStatus === "published" ? "draft" : "published"}
+                          />
+                          <button
+                            type="submit"
+                            aria-label={`${listing.publicationStatus === "published" ? "Unpublish" : "Publish"} ${listing.title}`}
+                            className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+                          >
+                            {listing.publicationStatus === "published" ? "Unpublish" : "Publish"}
+                          </button>
+                        </form>
+                      ) : (
+                        <span className="text-muted-foreground">{canEdit ? "None" : "Read-only"}</span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
