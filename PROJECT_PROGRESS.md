@@ -434,7 +434,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Known issues: OI-43 records that the Manage listings list has no status filter or pagination. Ryan's Gate 1 browser checks remain.
 - Approval: Awaiting Ryan's Gate 1; this stage is not approved.
 - Recommended next: Stop until Ryan replies `APPROVED`; only then merge Stage 1 and begin CR-14 Stage 2.
-- Commits: Brief `4a6756a`; implementation commit to be recorded after verification.
+- Commits: Brief `4a6756a`; implementation and verification log `9e71358`.
 
 ## Dependencies
 
