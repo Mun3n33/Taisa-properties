@@ -17,11 +17,19 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({
+  title,
+  children,
+  gridClassName = "sm:grid-cols-2 lg:grid-cols-4",
+}: {
+  title: string;
+  children: ReactNode;
+  gridClassName?: string;
+}) {
   return (
     <section className="mt-8">
       <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
-      <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</dl>
+      <dl className={`mt-3 grid gap-4 ${gridClassName}`}>{children}</dl>
     </section>
   );
 }
@@ -55,10 +63,11 @@ export default async function AdminDashboardPage({
           </p>
         )}
 
-        <Group title="Listings">
+        <Group title="Listings" gridClassName="sm:grid-cols-2 lg:grid-cols-5">
           <Stat label="Total listings" value={listings.length} />
           <Stat label="Published" value={countBy("published")} />
           <Stat label="Drafts" value={countBy("draft")} />
+          <Stat label="Archived" value={countBy("archived")} />
           <Stat label="Sample listings" value={listings.filter((listing) => listing.isSample).length} />
         </Group>
 

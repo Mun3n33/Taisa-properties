@@ -6,9 +6,10 @@ import { Section } from "@/components/layout/section";
 import { ListingBadge } from "@/components/listings/listing-badge";
 import { requireStaff } from "@/lib/admin/auth";
 import { getAdminListings, type PublicationStatus } from "@/lib/admin/listings";
+import { canArchive, canRestore } from "@/lib/admin/listing-status";
 import { lookupMessage } from "@/lib/admin/lookup";
 import { KIND_LABELS } from "@/lib/listings/labels";
-import { setPublicationStatus } from "../../actions";
+import { archiveListing, restoreListing, setPublicationStatus } from "../../actions";
 
 export const metadata: Metadata = { title: "Manage listings" };
 
@@ -27,13 +28,17 @@ const MESSAGES: Record<string, string> = {
   updated: "Listing changes saved. It is still a draft.",
   "updated-live": "Listing changes saved. The public page now shows them.",
   unchanged: "No changes to save.",
+  archived: "Listing archived. It is hidden from the public. Restore it from this list if you need it again.",
+  restored: "Listing restored as a draft. Publish it from this list when it is ready.",
 };
 
 const ERRORS: Record<string, string> = {
-  "not-saved": "The change was not saved. You may not have permission, or the listing no longer exists.",
+  "not-saved": "The change was not saved. You may not have permission, the listing may no longer exist, or it may have been archived or changed by someone else. Reload this page and try again.",
   invalid: "That request was not valid.",
   "sample-locked": "Sample listings cannot be edited.",
   "archived-locked": "Archived listings cannot be edited.",
+  stale: "This listing was changed by someone else after you loaded this page. Nothing was changed. Reload the list and try again.",
+  "sample-protected": "Sample listings cannot be archived or deleted here.",
 };
 
 export default async function AdminListingsPage({
@@ -123,7 +128,7 @@ export default async function AdminListingsPage({
                           Edit
                         </Link>
                       )}
-                      {canEdit && listing.publicationStatus !== "archived" ? (
+                      {canEdit && listing.publicationStatus !== "archived" && (
                         <form action={setPublicationStatus}>
                           <input type="hidden" name="id" value={listing.id} />
                           <input
@@ -139,8 +144,36 @@ export default async function AdminListingsPage({
                             {listing.publicationStatus === "published" ? "Unpublish" : "Publish"}
                           </button>
                         </form>
-                      ) : (
-                        <span className="text-muted-foreground">{canEdit ? "None" : "Read-only"}</span>
+                      )}
+                      {canEdit && canArchive(listing) && (
+                        <form action={archiveListing}>
+                          <input type="hidden" name="id" value={listing.id} />
+                          <input type="hidden" name="loadedAt" value={listing.updatedAt} />
+                          <button
+                            type="submit"
+                            aria-label={`Archive ${listing.title}`}
+                            className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+                          >
+                            Archive
+                          </button>
+                        </form>
+                      )}
+                      {canEdit && canRestore(listing) && (
+                        <form action={restoreListing}>
+                          <input type="hidden" name="id" value={listing.id} />
+                          <input type="hidden" name="loadedAt" value={listing.updatedAt} />
+                          <button
+                            type="submit"
+                            aria-label={`Restore ${listing.title}`}
+                            className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+                          >
+                            Restore
+                          </button>
+                        </form>
+                      )}
+                      {!canEdit && <span className="text-muted-foreground">Read-only</span>}
+                      {canEdit && listing.isSample && listing.publicationStatus === "archived" && (
+                        <span className="text-muted-foreground">None</span>
                       )}
                     </div>
                   </td>
