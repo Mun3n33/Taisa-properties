@@ -34,7 +34,7 @@ If Playwright reports missing browsers, follow the instruction it prints.
 - `src/app/` pages and the root layout
 - `src/components/` shared components, grouped by area
 - `src/lib/` helpers and site settings (including the navigation list)
-- `public/brand/` brand assets (the logo is a placeholder for now)
+- `public/brand/` company logo assets
 - `tests/` Playwright tests
 - `docs/change-requests/` archived briefs for past changes
 

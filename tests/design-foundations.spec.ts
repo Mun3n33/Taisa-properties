@@ -12,7 +12,7 @@ test("head metadata and app icons are configured", async ({ page }) => {
   );
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
-    "#166534",
+    "#05028d",
   );
   await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
@@ -37,16 +37,20 @@ test("design tokens are applied", async ({ page }) => {
   await expect(body).toHaveCSS("font-family", /Inter/);
   await expect(page.getByText("Land sales made simple")).toHaveCSS(
     "color",
-    "rgb(22, 101, 52)",
+    "rgb(5, 2, 141)",
   );
 });
 
 test("logo loads with accessible alternative text", async ({ page }) => {
   await page.goto("/");
 
-  const logo = page.locator('main img[src*="logo-mark"]');
+  await expect(page.locator("header img")).toHaveAttribute(
+    "src",
+    /localmark/,
+  );
+  const logo = page.locator('main img[src*="localmark"]');
   await expect(logo).toBeVisible();
-  await expect(logo).toHaveAttribute("alt", "Taisa Properties logo");
+  await expect(logo).toHaveAttribute("alt", "Taisa Properties Limited logo");
   await expect
     .poll(() =>
       logo.evaluate((image) =>

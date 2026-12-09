@@ -9,9 +9,9 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `main` (CR-14 Stages 1-2 approved and merged) |
+| Branch | `feat/company-logo` (approved; fast-forward merge pending) |
 | Approved baseline | `main` includes CR-14 Stages 1-2, CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), and the minimatch audit fix; CR-14 fast-forward merged on 2026-12-09 |
-| Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
+| Design foundations | Light colour tokens, Inter font, and company logo/app-icon update approved on `feat/company-logo` |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
@@ -66,6 +66,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-13 Stage 2: Edit a listing | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-08 |
 | CR-14 Stage 1: Archive and restore listings | Approved | Approved by Ryan after Gate 1, 2026-12-09 |
 | CR-14 Stage 2: Permanently delete listings | Approved | Approved by Ryan after Gate 2, 2026-12-09; deletion reported working |
+| Company logo and brand palette | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -449,8 +450,22 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed `/admin/listings/[id]/delete` as dynamic (`ƒ`). `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed. `npm.cmd audit` found 0 vulnerabilities. `npm.cmd run verify:db` reported ALL PASS, including unchanged sample listings and plots. `git diff --check` passed.
 - Known issues: OI-44 to OI-47 remain open. Migration execution was not separately confirmed.
 - Approval: Approved by Ryan after Gate 2, 2026-12-09; Ryan reported deletion working.
-- Recommended next: Work on the company logo and requirements tracker on separate branches as Ryan requested; stop at their review gates.
+- Recommended next: Merge the approved company logo branch, then begin the requirements tracker on a separate branch.
 - Commits: Stage 2 implementation and verification `f035bec`; approval record to be recorded in the next commit.
+
+### Company logo and brand palette
+- Phase / feature: Replace the placeholder logo and align the site's brand colours with the supplied company logo.
+- Status: Approved.
+- What was implemented: Added a local 3072 x 3072 PNG made by cleaning and upscaling the supplied JPEG, replaced the app icons and placeholder logo, applied the logo's sampled red and blue to the shared design tokens and browser theme colour, and displayed the full logo on the home page and site shell.
+- Files created: `public/brand/localmark.png`.
+- Files modified: `README.md`, `PROJECT_PROGRESS.md`, `src/app/apple-icon.png`, `src/app/globals.css`, `src/app/icon.png`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/components/brand/logo.tsx`, `tests/design-foundations.spec.ts`.
+- Files deleted: `public/brand/logo-mark.png` (replaced by the supplied company logo at `public/brand/localmark.png`).
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `npm.cmd run check` passed lint, typecheck and build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities. The local homepage returned HTTP 200 and browser review confirmed the full logo renders in the home page and header.
+- Known limitation: Upscaling the supplied JPEG increases its pixel dimensions but does not restore detail absent from the source image.
+- Approval: Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step.
+- Recommended next: Fast-forward merge this branch, then integrate the requirements tracker on a separate branch.
 
 ## Dependencies
 
@@ -552,7 +567,7 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | OI-07 | The full specification is not in the repository | Future sessions still lack the full project protocol | Agent rules added to `AGENTS.md` (CR-06); store the full specification separately | Ongoing |
 | OI-08 | `README.md` is starter documentation | Resolved by the project README replacement | No further action for CR-06 | Resolved by CR-06 |
 | OI-09 | Dark mode not provided | The current design is light only | Add a dark token set if dark mode is wanted | Future design work |
-| OI-10 | Logo and icons are placeholders | They must be replaced with real brand assets; the apple icon has transparent corners, which iOS shows as black | Replace when real brand assets are available | Future brand work |
+| OI-10 | Logo and icons were placeholders | They needed replacement with real brand assets; the apple icon had transparent corners | Resolved by the approved company logo and app-icon update on `feat/company-logo` | Resolved by company logo update |
 | OI-11 | Inter uses `next/font/google` | Builds need network access to fetch the Inter font | Consider self-hosting if offline builds are ever required | Deployment planning |
 | OI-12 | There is no mobile menu | Resolved by `187e8bf`: the navigation now includes a responsive mobile menu | No further action | Resolved by `187e8bf` |
 | OI-13 | Footer contact details are a placeholder | Real contact details and legal pages are not available | Add them when available | Future content work |

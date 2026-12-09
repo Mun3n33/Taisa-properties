@@ -20,19 +20,19 @@
   --border: #e7e5e4;
   --input: #78716c;
 
-  --primary: #166534;
-  --primary-hover: #14532d;
+  --primary: #05028d;
+  --primary-hover: #03026c;
   --primary-foreground: #ffffff;
 
-  --accent: #b45309;
+  --accent: #c80203;
   --accent-foreground: #ffffff;
-  --accent-soft: #fef3c7;
-  --accent-soft-foreground: #78350f;
+  --accent-soft: #fff0f0;
+  --accent-soft-foreground: #7d2221;
 
-  --destructive: #b91c1c;
+  --destructive: #c80203;
   --destructive-foreground: #ffffff;
 
-  --ring: #166534;
+  --ring: #05028d;
 }
 
 @theme inline {

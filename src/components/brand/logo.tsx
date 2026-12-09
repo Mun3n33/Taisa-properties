@@ -6,7 +6,7 @@ type LogoProps = {
   className?: string;
 };
 
-// Displays the placeholder mark with an optional text wordmark.
+// Displays the company logo, optionally paired with a separate site wordmark.
 export function Logo({
   size = 40,
   showWordmark = true,
@@ -19,8 +19,8 @@ export function Logo({
         .join(" ")}
     >
       <Image
-        src="/brand/logo-mark.png"
-        alt={showWordmark ? "" : "Taisa Properties logo"}
+        src="/brand/localmark.png"
+        alt={showWordmark ? "" : "Taisa Properties Limited logo"}
         width={size}
         height={size}
         loading="eager"

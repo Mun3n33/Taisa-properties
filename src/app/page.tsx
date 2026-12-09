@@ -9,7 +9,7 @@ export default function Home() {
       <Container>
         <div className="mx-auto max-w-3xl">
           <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-sm sm:px-10 sm:py-16">
-            <Logo size={64} showWordmark={false} className="mb-6" />
+            <Logo size={176} showWordmark={false} className="mb-6" />
             <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary sm:text-sm">
               Land sales made simple
             </p>
