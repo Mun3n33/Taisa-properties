@@ -4,10 +4,9 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { requireSuperAdmin } from "@/lib/admin/auth";
 import {
-  AUDIT_ACTION_LABELS,
   AUDIT_PAGE_SIZE,
-  AUDIT_TABLE_LABELS,
   auditPageHref,
+  auditEntryWhatLabel,
   formatAuditActor,
   getAuditEntries,
   getAuditListingTitles,
@@ -135,7 +134,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                       {formatAuditActor(entry.actorId, entry.actorRole)}
                     </td>
                     <td className="break-words px-4 py-3 align-top text-foreground">
-                      {AUDIT_ACTION_LABELS[entry.action]} {AUDIT_TABLE_LABELS[entry.tableName]}
+                      {auditEntryWhatLabel(entry)}
                     </td>
                     <td className="break-words px-4 py-3 align-top text-foreground">
                       {recordLabel(entry, listingTitles)}

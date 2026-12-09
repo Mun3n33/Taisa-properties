@@ -56,6 +56,27 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   delete: "Removed",
 };
 
+export function auditEntryWhatLabel(
+  entry: Pick<AuditEntry, "action" | "tableName" | "changedFields" | "oldValues" | "newValues">,
+): string {
+  if (
+    entry.tableName === "land_listings" &&
+    entry.action === "update" &&
+    entry.changedFields?.includes("publication_status")
+  ) {
+    const oldStatus = entry.oldValues?.publication_status;
+    const newStatus = entry.newValues?.publication_status;
+    if ((oldStatus === "draft" || oldStatus === "published") && newStatus === "archived") {
+      return "Archived Listing";
+    }
+    if (oldStatus === "archived" && newStatus === "draft") {
+      return "Unarchived Listing";
+    }
+  }
+
+  return `${AUDIT_ACTION_LABELS[entry.action]} ${AUDIT_TABLE_LABELS[entry.tableName]}`;
+}
+
 export function auditPageHref(page: number, table: AuditTableFilter, action: AuditActionFilter): string {
   const params = new URLSearchParams();
   if (table !== "all") params.set("table", table);

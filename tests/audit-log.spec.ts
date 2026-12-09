@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   AUDIT_ACTION_LABELS,
   AUDIT_TABLE_LABELS,
+  auditEntryWhatLabel,
   auditPageHref,
   formatAuditActor,
   formatAuditValue,
@@ -15,6 +16,37 @@ import { formatDateTime } from "../src/lib/format";
 test("audit table and action codes have readable labels", () => {
   expect(AUDIT_TABLE_LABELS).toEqual({ land_listings: "Listing", development_plots: "Plot" });
   expect(AUDIT_ACTION_LABELS).toEqual({ insert: "Added", update: "Changed", delete: "Removed" });
+});
+
+test("archive and unarchive status changes have specific audit labels", () => {
+  const entry = {
+    tableName: "land_listings" as const,
+    action: "update" as const,
+    changedFields: ["publication_status"],
+    oldValues: { publication_status: "draft" },
+    newValues: { publication_status: "archived" },
+  };
+  expect(auditEntryWhatLabel(entry)).toBe("Archived Listing");
+  expect(
+    auditEntryWhatLabel({
+      ...entry,
+      oldValues: { publication_status: "published" },
+    }),
+  ).toBe("Archived Listing");
+  expect(
+    auditEntryWhatLabel({
+      ...entry,
+      oldValues: { publication_status: "archived" },
+      newValues: { publication_status: "draft" },
+    }),
+  ).toBe("Unarchived Listing");
+  expect(
+    auditEntryWhatLabel({
+      ...entry,
+      oldValues: { publication_status: "published" },
+      newValues: { publication_status: "draft" },
+    }),
+  ).toBe("Changed Listing");
 });
 
 test("audit pagination links set the page and preserve valid filters", () => {
