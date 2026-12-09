@@ -1,6 +1,6 @@
 # Taisa Properties Project Progress
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 Maintained by agents and Ryan.
 
 This file records verified project work, decisions, approvals, open items, and the next recommended steps.
@@ -9,8 +9,8 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/listing-edit` (CR-13 Stage 2 approved; ready for fast-forward merge) |
-| Approved baseline | `main` includes CR-13 Stage 1, CR-12b Stage 1 and Stage 2, CR-12a (audit log), and the minimatch audit fix; CR-13 Stage 2 is approved on `feat/listing-edit` and ready to merge |
+| Branch | `main` (CR-13 Stage 2 approved and fast-forward merged) |
+| Approved baseline | `main` includes CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), and the minimatch audit fix; fast-forward merged from `feat/listing-edit` on 2026-12-09 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
@@ -417,7 +417,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Known issues: OI-42 remains an optional database-hardening item for a separate change request.
 - Approval: Approved by Ryan after Gate 2 manual checks, 2026-12-08.
 - Recommended next: Wait for Ryan's direction before starting another feature.
-- Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`; verification log correction `ee67ca7`. GitHub CI run #46 for `be1229f` and run #47 for `ee67ca7` both succeeded.
+- Commits: Initial implementation and verification log `be1229f`; stale-save form remount fix `e3add3b`; verification log corrections `ee67ca7` and `090067c`; approval record `4d2e181`. GitHub CI runs #46-#48 succeeded.
 
 ## Dependencies
 
@@ -627,11 +627,10 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. **CR-13 Stage 2:** Fast-forward the approved branch into `main`.
-2. Begin another feature only when Ryan directs; **CR-14** is the next listing-management brief.
-3. **Image uploads:** Supabase Storage.
-4. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
-5. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
+1. Wait for Ryan's direction before beginning the next feature; **CR-14** is the next listing-management brief.
+2. **Image uploads:** Supabase Storage.
+3. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
+4. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
 
 Seed data is temporary and must never be presented as real inventory.
 
