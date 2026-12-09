@@ -12,6 +12,8 @@ test("admin pages send signed-out visitors to the sign-in page", async ({ page }
     "/admin/audit",
     "/admin/listings/00000000-0000-0000-0000-000000000000/edit",
     "/admin/listings/not-a-uuid/edit",
+    "/admin/listings/00000000-0000-0000-0000-000000000000/delete",
+    "/admin/listings/not-a-uuid/delete",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/login$/);

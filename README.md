@@ -56,7 +56,9 @@ To run the browser tests against sample data, set `$env:LISTINGS_SOURCE='sample'
 
 Staff sign in at `/admin/login`. Accounts are created by the site owner in the Supabase dashboard (public sign-up is switched off), and each account needs a row in the `profiles` table that gives it a role: `super_admin` or `admin` (can publish and unpublish listings) or `viewer` (read-only).
 
-Admins can edit non-sample, non-archived listings. A listing's type and web address stay fixed; edits to published listings appear on the public page immediately.
+Admins can edit non-sample, non-archived listings, and archive or restore non-sample listings. A listing's type and web address stay fixed; edits to published listings appear on the public page immediately.
+
+Super admins can permanently delete non-sample draft or archived listings after confirming the title. Developments with plots cannot be deleted. The audit log retains the removed listing details. The database enforces the super-admin delete rule after the CR-14 Stage 2 migration is applied from the Supabase SQL Editor.
 
 Super admins can review the read-only audit log for listings and plots at `/admin/audit`.
 

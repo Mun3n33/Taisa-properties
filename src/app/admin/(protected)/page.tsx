@@ -59,7 +59,7 @@ export default async function AdminDashboardPage({
         )}
         {params.error === "super-admin-only" && (
           <p role="alert" className="mt-6 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
-            Only super admins can view the audit log.
+            Only super admins can do that.
           </p>
         )}
 

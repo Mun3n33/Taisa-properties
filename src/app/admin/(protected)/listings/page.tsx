@@ -6,7 +6,7 @@ import { Section } from "@/components/layout/section";
 import { ListingBadge } from "@/components/listings/listing-badge";
 import { requireStaff } from "@/lib/admin/auth";
 import { getAdminListings, type PublicationStatus } from "@/lib/admin/listings";
-import { canArchive, canRestore } from "@/lib/admin/listing-status";
+import { canArchive, canDelete, canRestore } from "@/lib/admin/listing-status";
 import { lookupMessage } from "@/lib/admin/lookup";
 import { KIND_LABELS } from "@/lib/listings/labels";
 import { archiveListing, restoreListing, setPublicationStatus } from "../../actions";
@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   unchanged: "No changes to save.",
   archived: "Listing archived. It is hidden from the public. Restore it from this list if you need it again.",
   restored: "Listing restored as a draft. Publish it from this list when it is ready.",
+  deleted: "Listing permanently deleted. The audit log keeps a record of it.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -39,6 +40,8 @@ const ERRORS: Record<string, string> = {
   "archived-locked": "Archived listings cannot be edited.",
   stale: "This listing was changed by someone else after you loaded this page. Nothing was changed. Reload the list and try again.",
   "sample-protected": "Sample listings cannot be archived or deleted here.",
+  "not-deletable": "Only drafts and archived listings can be deleted. Unpublish or archive it first.",
+  "has-plots": "This development still has plots, so it cannot be deleted. Remove its plots first.",
 };
 
 export default async function AdminListingsPage({
@@ -170,6 +173,15 @@ export default async function AdminListingsPage({
                             Restore
                           </button>
                         </form>
+                      )}
+                      {canDelete(listing, staff.role) && (
+                        <Link
+                          href={`/admin/listings/${listing.id}/delete`}
+                          aria-label={`Delete ${listing.title}`}
+                          className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+                        >
+                          Delete
+                        </Link>
                       )}
                       {!canEdit && <span className="text-muted-foreground">Read-only</span>}
                       {canEdit && listing.isSample && listing.publicationStatus === "archived" && (

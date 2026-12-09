@@ -4,9 +4,15 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { CreateListingState } from "@/lib/admin/create-listing-state";
+import type { DeleteListingState } from "@/lib/admin/delete-listing-state";
 import type { EditListingState } from "@/lib/admin/edit-listing-state";
-import { getAdminListingForEdit, type AdminListingForEdit } from "@/lib/admin/listings";
+import {
+  countPlotsForListing,
+  getAdminListingForEdit,
+  type AdminListingForEdit,
+} from "@/lib/admin/listings";
 import { listingHasChanges, toListingUpdate } from "@/lib/admin/listing-edit";
+import { titleMatches } from "@/lib/admin/listing-status";
 import {
   readListingFormValues,
   slugify,
@@ -16,6 +22,7 @@ import {
 import { toListingRow, type ListingRow } from "@/lib/admin/listing-row";
 import { createSupabaseSessionClient } from "@/lib/supabase/session";
 import { isUuid } from "@/lib/admin/uuid";
+import { requireSuperAdmin } from "@/lib/admin/auth";
 
 // How many web addresses to try (my-land, my-land-2, my-land-3 ...) before giving up.
 const MAX_SLUG_ATTEMPTS = 10;
@@ -177,4 +184,115 @@ export async function updateListing(
   if (!latest) redirect("/admin/listings?error=not-saved");
   if (latest.updated_at !== loadedAt) return editFailure(previous, values, EDIT_STALE_MESSAGE, true);
   return editFailure(previous, values, EDIT_NO_PERMISSION_MESSAGE);
+}
+
+const DELETE_SAVE_FAILED_MESSAGE = "The listing could not be deleted. Nothing was deleted. Please try again.";
+const DELETE_NO_PERMISSION_MESSAGE = "You do not have permission to delete listings. Nothing was deleted.";
+const DELETE_TITLE_MISMATCH_MESSAGE = "The title you typed does not match. Nothing was deleted.";
+const DELETE_PLOTS_UNAVAILABLE_MESSAGE = "The plots could not be checked. Nothing was deleted. Please try again.";
+const DELETE_STALE_MESSAGE =
+  "This listing was changed by someone else after you opened this page. Nothing was deleted. Open the latest version and check it before deleting.";
+
+function deleteFailure(
+  previous: DeleteListingState,
+  typedTitle: string,
+  formError: string,
+  stale = false,
+): DeleteListingState {
+  return { attempt: previous.attempt + 1, typedTitle, formError, stale };
+}
+
+export async function deleteListing(
+  previous: DeleteListingState,
+  formData: FormData,
+): Promise<DeleteListingState> {
+  await requireSuperAdmin();
+
+  const id = formData.get("id");
+  const loadedAt = formData.get("loadedAt");
+  const typedTitle = formData.get("typedTitle");
+  if (
+    typeof id !== "string" ||
+    !isUuid(id) ||
+    typeof loadedAt !== "string" ||
+    loadedAt.length === 0 ||
+    loadedAt.length > 64 ||
+    typeof typedTitle !== "string" ||
+    typedTitle.length > 300
+  ) {
+    redirect("/admin/listings?error=invalid");
+  }
+
+  let stored: AdminListingForEdit | null;
+  try {
+    stored = await getAdminListingForEdit(id);
+  } catch (caught) {
+    console.error("deleteListing: could not load listing", caught);
+    return deleteFailure(previous, typedTitle, DELETE_SAVE_FAILED_MESSAGE);
+  }
+
+  if (!stored) redirect("/admin/listings?error=not-saved");
+  if (stored.is_sample) redirect("/admin/listings?error=sample-protected");
+  if (stored.publication_status === "published") redirect("/admin/listings?error=not-deletable");
+
+  if (stored.kind === "development") {
+    let plotCount: number;
+    try {
+      plotCount = await countPlotsForListing(id);
+    } catch (caught) {
+      console.error("deleteListing: could not check development plots", caught);
+      return deleteFailure(previous, typedTitle, DELETE_PLOTS_UNAVAILABLE_MESSAGE);
+    }
+    if (plotCount > 0) redirect("/admin/listings?error=has-plots");
+  }
+
+  if (!titleMatches(typedTitle, stored.title)) {
+    return deleteFailure(previous, typedTitle, DELETE_TITLE_MISMATCH_MESSAGE);
+  }
+
+  let deletedRows: { id: string }[] | null;
+  try {
+    const supabase = await createSupabaseSessionClient();
+    const { data, error } = await supabase
+      .from("land_listings")
+      .delete()
+      .eq("id", id)
+      .eq("updated_at", loadedAt)
+      .eq("is_sample", false)
+      .in("publication_status", ["draft", "archived"])
+      .select("id");
+    if (error) {
+      if (error.code === "42501") {
+        return deleteFailure(previous, typedTitle, DELETE_NO_PERMISSION_MESSAGE);
+      }
+      console.error("deleteListing: delete failed", error.code, error.message);
+      return deleteFailure(previous, typedTitle, DELETE_SAVE_FAILED_MESSAGE);
+    }
+    deletedRows = data as { id: string }[] | null;
+  } catch (caught) {
+    console.error("deleteListing: delete threw", caught);
+    return deleteFailure(previous, typedTitle, DELETE_SAVE_FAILED_MESSAGE);
+  }
+
+  if (deletedRows?.length === 1) redirect("/admin/listings?saved=deleted");
+  if (deletedRows && deletedRows.length > 1) {
+    console.error("deleteListing: delete returned more than one listing row", deletedRows.length);
+    return deleteFailure(previous, typedTitle, DELETE_SAVE_FAILED_MESSAGE);
+  }
+
+  let latest: AdminListingForEdit | null;
+  try {
+    latest = await getAdminListingForEdit(id);
+  } catch (caught) {
+    console.error("deleteListing: could not check listing after empty delete", caught);
+    return deleteFailure(previous, typedTitle, DELETE_SAVE_FAILED_MESSAGE);
+  }
+
+  if (!latest) redirect("/admin/listings?error=not-saved");
+  if (latest.updated_at !== loadedAt) return deleteFailure(previous, typedTitle, DELETE_STALE_MESSAGE, true);
+  return deleteFailure(
+    previous,
+    typedTitle,
+    "The listing could not be deleted because its status changed. Nothing was deleted.",
+  );
 }

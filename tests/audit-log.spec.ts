@@ -9,6 +9,7 @@ import {
   parseAuditActionFilter,
   parseAuditPage,
   parseAuditTableFilter,
+  removedListingTitles,
   shortAuditId,
 } from "../src/lib/admin/audit-log";
 import { formatDateTime } from "../src/lib/format";
@@ -47,6 +48,19 @@ test("archive and unarchive status changes have specific audit labels", () => {
       newValues: { publication_status: "draft" },
     }),
   ).toBe("Changed Listing");
+});
+
+test("removed listing titles use audit snapshots and keep the first valid title per id", () => {
+  const titles = removedListingTitles([
+    { record_id: "listing-1", old_values: { title: "ZZ test parcel" } },
+    { record_id: "missing", old_values: null },
+    { record_id: "not-string", old_values: { title: 42 } },
+    { record_id: "empty", old_values: { title: "  " } },
+    { record_id: "listing-1", old_values: { title: "Different later title" } },
+    { record_id: "missing-property" },
+  ]);
+
+  expect(titles).toEqual(new Map([["listing-1", "ZZ test parcel (removed)"]]));
 });
 
 test("audit pagination links set the page and preserve valid filters", () => {

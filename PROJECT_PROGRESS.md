@@ -9,21 +9,21 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/listing-archive` (CR-14 Stage 1 approved; Stage 2 not started) |
+| Branch | `feat/listing-delete` (CR-14 Stage 1 approved; Stage 2 verified, awaiting Gate 2) |
 | Approved baseline | `main` includes CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), and the minimatch audit fix; fast-forward merged from `feat/listing-edit` on 2026-12-09 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
-| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/listings/[id]/edit`, `/admin/audit` (plus the generated icon routes) |
-| Automated tests | 68 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including listing edit and `/admin/audit`, audit-log helpers and archive/unarchive labels, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, UUID validation, listing-edit helpers, and archive/restore status rules; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
+| Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/listings/[id]/edit`, `/admin/listings/[id]/delete`, `/admin/audit` (plus the generated icon routes) |
+| Automated tests | 71 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including listing edit, delete and `/admin/audit`, audit-log helpers and archive/unarchive labels, deleted-listing audit titles, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, UUID validation, listing-edit helpers, and archive/restore/delete rules; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities after pinning minimatch 11.0.10 on 2026-12-06; CI fails the audit step on any new high advisory |
-| Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
+| Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a); CR-14 Stage 2 super-admin delete-policy migration file is ready for manual application at Gate 2 and has not been run |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, and CR-14 Stage 1 archive/restore with specific audit labels approved; CR-14 Stage 2 not started |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, CR-14 Stage 1 archive/restore with specific audit labels approved, and CR-14 Stage 2 permanent delete verified pending Gate 2 |
 
 ## Status words and completion rule
 
@@ -65,6 +65,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Approved | Approved by Ryan, 2026-12-07 |
 | CR-13 Stage 2: Edit a listing | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-08 |
 | CR-14 Stage 1: Archive and restore listings | Approved | Approved by Ryan after Gate 1, 2026-12-09 |
+| CR-14 Stage 2: Permanently delete listings | Verified | Automated checks passed; awaiting Ryan's Gate 2 verification; migration not yet applied |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -436,6 +437,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Recommended next: Stop before CR-14 Stage 2; wait for Ryan's direction before starting it.
 - Commits: Brief `4a6756a`; archive/restore implementation `9e71358`; archive audit labels `8a80acd`.
 
+### CR-14 Stage 2: Permanently delete listings
+- Phase / feature: Phase 4, listing management (permanent delete)
+- Status: Verified
+- What was implemented: Added super-admin-only permanent deletion for non-sample drafts and archived listings, with typed-title confirmation, stale-update protection, development-plot checks, a database policy migration file, and audit-title fallback for removed listings.
+- Files created: `supabase/migrations/20261209000000_super_admin_delete_listings.sql`, `src/app/admin/(protected)/listings/[id]/delete/page.tsx`, `src/components/admin/listing-delete-form.tsx`, `src/lib/admin/delete-listing-state.ts`.
+- Files modified: `src/lib/admin/listing-status.ts`, `src/lib/admin/audit-log.ts`, `src/lib/admin/listings.ts`, `src/app/admin/listing-actions.ts`, `src/app/admin/(protected)/listings/page.tsx`, `src/app/admin/(protected)/page.tsx`, `tests/listing-status.spec.ts`, `tests/audit-log.spec.ts`, `tests/admin.spec.ts`, `PROJECT_PROGRESS.md`, `README.md`, `docs/change-requests/README.md`.
+- Files deleted: none.
+- Dependencies added: none.
+- Database changes: Migration file created; not applied. Ryan will apply it manually in the Supabase SQL Editor at Gate 2.
+- Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed `/admin/listings/[id]/delete` as dynamic (`ƒ`). `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed. `npm.cmd audit` found 0 vulnerabilities. `npm.cmd run verify:db` reported ALL PASS, including unchanged sample listings and plots. `git diff --check` passed.
+- Known issues: OI-44 to OI-47 remain open. The super-admin database delete policy is not active until Ryan applies the migration.
+- Approval: Awaiting Ryan's Gate 2; this stage is verified, not approved.
+- Recommended next: Stop at Gate 2 and provide the manual run instructions; do not apply the migration or begin other work.
+- Commits: To be recorded after the Stage 2 verification commit.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -520,6 +536,8 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | D-50 | Admins and super admins can archive and restore non-sample listings; restore always returns a listing to draft. | Archive hides a listing from the public and can be undone without publishing it again. | If listing lifecycle rules change |
 | D-51 | Archive and restore eligibility, sample protection, and the `updated_at` check are conditions in the single status-update statement. | Checking and changing the row in separate steps could act on a listing that changed in between. | If status updates change |
 | D-52 | Publish and unpublish updates only apply to draft or published listings, never archived listings. | Archived listings must be explicitly restored before they can be published again. | If publication lifecycle rules change |
+| D-53 | Permanent delete is for super admins only, for non-sample drafts or archived listings with no plots, after typing the title. A published listing must be unpublished or archived first. | Prevents accidental deletion of samples, published inventory, or developments that still contain plots. | If listing deletion rules change |
+| D-54 | The database also limits listing deletes to super admins through `20261209000000_super_admin_delete_listings.sql`; the plot delete policy is unchanged. | Website authorization alone can be bypassed through direct database API access. | If database delete policies change |
 
 ## Open items
 
@@ -567,6 +585,10 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | OI-41 | The audit viewer shows an empty counter and Previous link for a page past the last page | Directly editing the URL can reach an empty page | Hide the counter and pager past the last page, in a later small change request | Later change request |
 | OI-42 | `authenticated` has a table-wide update grant on `land_listings` | The database grant alone does not restrict updates to the intended listing columns or keep `kind` fixed | Optional hardening is column-level grants or a trigger that keeps `kind` fixed; needs a migration, so a separate change request if wanted | Separate change request |
 | OI-43 | The Manage listings page has no status filter or pagination | Archived listings remain mixed alphabetically with active listings | Add a status filter when the list grows | As the list grows |
+| OI-44 | It is undecided whether listings with enquiries can be deleted | A listing delete could remove or disconnect enquiry history | Before enquiries exist, decide whether to block deletion or preserve the enquiry history | Before Phase 6 |
+| OI-45 | Listing images and documents are not removed from Supabase Storage when a listing is deleted | Stored files could become orphaned after media uploads are introduced | Include file cleanup in the listing-delete flow when Storage assets exist | When listing media is added |
+| OI-46 | The plots foreign key uses `on delete cascade`, and the plot check and listing delete are separate operations | A plot added between the check and delete could be cascade-deleted | When plot management is built, decide whether to change the foreign key to restrict deleting developments with plots | Before plot management |
+| OI-47 | `npm.cmd run verify:db` expects six sample listings and 11 plots | Removing samples causes the sample verification (and likely database-mode browse tests) to fail | Update verification and browse tests when Ryan removes the sample data | When samples are removed |
 
 ## Roadmap status
 
@@ -587,7 +609,7 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging, CR-13 Stages 1-2, and CR-14 Stage 1 approved; CR-14 Stage 2 not started; images, developments and plots remain) |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging, CR-13 Stages 1-2, and CR-14 Stage 1 approved; CR-14 Stage 2 verified awaiting Gate 2; images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -647,7 +669,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. Stop before CR-14 Stage 2; wait for Ryan's direction before starting it.
+1. Stop at CR-14 Stage 2 Gate 2; wait for Ryan's browser and SQL Editor verification and approval before any merge.
 2. **Image uploads:** Supabase Storage.
 3. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
 4. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).

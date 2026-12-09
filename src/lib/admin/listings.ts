@@ -91,3 +91,14 @@ export async function getPlotStatusCounts(): Promise<Record<PlotStatus, number>>
   for (const row of (data ?? []) as unknown as { status: PlotStatus }[]) counts[row.status] += 1;
   return counts;
 }
+
+export async function countPlotsForListing(listingId: string): Promise<number> {
+  const supabase = await createSupabaseSessionClient();
+  const { count, error } = await supabase
+    .from("development_plots")
+    .select("id", { count: "exact", head: true })
+    .eq("listing_id", listingId);
+  if (error) throw new Error(`Could not count plots for listing: ${error.message}`);
+  if (count === null) throw new Error("Could not count plots for listing: the database returned no count.");
+  return count;
+}

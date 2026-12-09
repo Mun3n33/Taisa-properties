@@ -77,6 +77,18 @@ export function auditEntryWhatLabel(
   return `${AUDIT_ACTION_LABELS[entry.action]} ${AUDIT_TABLE_LABELS[entry.tableName]}`;
 }
 
+export function removedListingTitles(
+  rows: Array<{ record_id: string; old_values?: Record<string, unknown> | null }>,
+): Map<string, string> {
+  const titles = new Map<string, string>();
+  for (const row of rows) {
+    const title = row.old_values?.title;
+    if (typeof title !== "string" || title.trim().length === 0 || titles.has(row.record_id)) continue;
+    titles.set(row.record_id, `${title} (removed)`);
+  }
+  return titles;
+}
+
 export function auditPageHref(page: number, table: AuditTableFilter, action: AuditActionFilter): string {
   const params = new URLSearchParams();
   if (table !== "all") params.set("table", table);
@@ -172,18 +184,45 @@ export async function getAuditListingTitles(entries: AuditEntry[]): Promise<Map<
   ];
   if (ids.length === 0) return new Map();
 
+  const titles = new Map<string, string>();
   try {
     const supabase = await createSupabaseSessionClient();
     const { data, error } = await supabase.from("land_listings").select("id, title").in("id", ids);
     if (error) {
       console.error("getAuditListingTitles: query failed", error.code, error.message);
-      return new Map();
+      return titles;
     }
 
     const rows = (data ?? []) as unknown as ListingTitleRow[];
-    return new Map(rows.map((row) => [row.id, row.title]));
+    for (const row of rows) titles.set(row.id, row.title);
+
+    const missingIds = ids.filter((id) => !titles.has(id));
+    if (missingIds.length === 0) return titles;
+
+    const { data: removedRows, error: removedError } = await supabase
+      .from("audit_logs")
+      .select("record_id, old_values")
+      .eq("table_name", "land_listings")
+      .eq("action", "delete")
+      .in("record_id", missingIds)
+      .order("id", { ascending: true });
+    if (removedError) {
+      console.error("getAuditListingTitles: removed-title query failed", removedError.code, removedError.message);
+      return titles;
+    }
+
+    const removedTitles = removedListingTitles(
+      (removedRows ?? []) as unknown as Array<{
+        record_id: string;
+        old_values?: Record<string, unknown> | null;
+      }>,
+    );
+    for (const [id, title] of removedTitles) {
+      if (!titles.has(id)) titles.set(id, title);
+    }
+    return titles;
   } catch (error) {
     console.error("getAuditListingTitles: query threw", error);
-    return new Map();
+    return titles;
   }
 }
