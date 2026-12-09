@@ -9,7 +9,7 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/listing-archive` (CR-14 Stage 1 verified; awaiting Gate 1; `main` remains the approved baseline) |
+| Branch | `feat/listing-archive` (CR-14 Stage 1 approved; Stage 2 not started) |
 | Approved baseline | `main` includes CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), and the minimatch audit fix; fast-forward merged from `feat/listing-edit` on 2026-12-09 |
 | Design foundations | Light colour tokens, Inter font, placeholder logo and app icons (CR-05) |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
@@ -23,7 +23,7 @@ This file records verified project work, decisions, approvals, open items, and t
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, and CR-14 Stage 1 archive/restore with specific audit labels implemented pending Gate 1 |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, and CR-14 Stage 1 archive/restore with specific audit labels approved; CR-14 Stage 2 not started |
 
 ## Status words and completion rule
 
@@ -64,7 +64,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-12b Stage 2: Read-only audit log page | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-04 |
 | CR-13 Stage 1: Share listing form fields, UUID check and housekeeping | Approved | Approved by Ryan, 2026-12-07 |
 | CR-13 Stage 2: Edit a listing | Approved | Approved by Ryan after Gate 2 manual checks, 2026-12-08 |
-| CR-14 Stage 1: Archive and restore listings | Verified | Automated checks passed; awaiting Ryan's Gate 1 approval |
+| CR-14 Stage 1: Archive and restore listings | Approved | Approved by Ryan after Gate 1, 2026-12-09 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -423,7 +423,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 
 ### CR-14 Stage 1: Archive and restore listings
 - Phase / feature: Phase 4, listing management (archive and restore)
-- Status: Verified
+- Status: Approved
 - What was implemented: Added archive and restore actions for non-sample listings, protected both operations with the loaded `updated_at` and status conditions in one database update, prevented publish/unpublish from changing archived listings, added archived listing counts to the dashboard, and labelled audit entries "Archived Listing" and "Unarchived Listing" for those status transitions.
 - Files created: `src/lib/admin/listing-status.ts`, `tests/listing-status.spec.ts`.
 - Files modified: `src/app/admin/actions.ts`, `src/app/admin/(protected)/listings/page.tsx`, `src/app/admin/(protected)/page.tsx`, `src/app/admin/(protected)/audit/page.tsx`, `src/lib/admin/audit-log.ts`, `tests/audit-log.spec.ts`, `docs/change-requests/CR-14.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
@@ -431,9 +431,9 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Dependencies added: none.
 - Database changes: none.
 - Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed the admin routes as dynamic (`ƒ`). The initial `npm.cmd run test:e2e` passed 67 of 67 tests. After adding the audit labels, the local targeted e2e command could not start because port 3000 was already in use; GitHub Actions run #52 passed lint, typecheck, build, 67 tests with 1 skipped, and the dependency audit. `npm.cmd audit` found 0 vulnerabilities locally, `git diff --check` passed, and `npm.cmd run verify:db` reported ALL PASS with 9 checks both before and after the changes.
-- Known issues: OI-43 records that the Manage listings list has no status filter or pagination. Ryan's Gate 1 browser checks remain.
-- Approval: Awaiting Ryan's Gate 1; this stage is not approved.
-- Recommended next: Stop until Ryan replies `APPROVED`; only then merge Stage 1 and begin CR-14 Stage 2.
+- Known issues: OI-43 records that the Manage listings list has no status filter or pagination.
+- Approval: Approved by Ryan after Gate 1, 2026-12-09.
+- Recommended next: Stop before CR-14 Stage 2; wait for Ryan's direction before starting it.
 - Commits: Brief `4a6756a`; archive/restore implementation `9e71358`; archive audit labels `8a80acd`.
 
 ## Dependencies
@@ -587,7 +587,7 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | Phase 3, Database and authentication | Connect listings to the website | Approved via CR-09 |
 | Phase 3, Database and authentication | Configure authentication | Approved via CR-10 |
 | Phase 3, Database and authentication | Add administrative access controls | Approved via CR-10 |
-| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging and CR-13 Stages 1-2 approved; CR-14 Stage 1 implemented, awaiting Gate 1; images, developments and plots remain) |
+| Phase 4, Listing management | Admin, dashboard, listings, images, developments, plots | In progress (publishing, draft creation, audit logging, CR-13 Stages 1-2, and CR-14 Stage 1 approved; CR-14 Stage 2 not started; images, developments and plots remain) |
 | Phase 4, Listing management | Admin login | Approved via CR-10 |
 | Phase 4, Listing management | Dashboard layout | Approved via CR-10 |
 | Phase 4, Listing management | Publish or unpublish a listing | Approved via CR-10 |
@@ -647,7 +647,7 @@ Expected response words are `APPROVED`, `ERROR`, `MODIFY`, and `EXPLAIN`.
 
 **Recommended; Ryan decides.**
 
-1. Stop at CR-14 Stage 1 Gate 1. Begin Stage 2 only after Ryan replies `APPROVED` and Stage 1 is merged.
+1. Stop before CR-14 Stage 2; wait for Ryan's direction before starting it.
 2. **Image uploads:** Supabase Storage.
 3. **Customer records and maps:** enquiry form/customer records (Phase 6), then maps (Phase 5).
 4. **Production hosting:** Hosting and a production deployment plan, including the database plan (OI-21).
