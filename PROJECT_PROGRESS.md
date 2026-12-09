@@ -16,14 +16,14 @@ This file records verified project work, decisions, approvals, open items, and t
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
 | Routes | `/`, `/_not-found`, `/listings`, `/listings/[slug]`, `/admin`, `/admin/login`, `/admin/listings`, `/admin/listings/new`, `/admin/listings/[id]/edit`, `/admin/audit` (plus the generated icon routes) |
-| Automated tests | 67 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including listing edit and `/admin/audit`, audit-log helpers, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, UUID validation, listing-edit helpers, and archive/restore status rules; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
+| Automated tests | 68 Playwright tests; they cover the homepage, design foundations, site shell, mobile navigation, admin sign-in and locking, signed-out access to admin pages including listing edit and `/admin/audit`, audit-log helpers and archive/unarchive labels, browse filters, sorting, listing details, 404 handling, phone-width overflow, listing-form validation, draft saving, UUID validation, listing-edit helpers, and archive/restore status rules; the wrong-credentials test skips when Supabase variables are unset, and tests otherwise use sample data by default (see D-40 to run them against the database) |
 | Security audit | `npm audit` reported 0 vulnerabilities after pinning minimatch 11.0.10 on 2026-12-06; CI fails the audit step on any new high advisory |
 | Database | Supabase (PostgreSQL), Free plan, region `eu-west-1`; tables `land_listings` and `development_plots`; the site reads them when `LISTINGS_SOURCE=supabase`, otherwise it uses sample data; the append-only `audit_logs` table records every change to both (CR-12a) |
 | Authentication | Supabase Auth (email and password), invite-only; staff roles in `profiles` |
 | CI | GitHub Actions on every branch push (lint, type check, build, Playwright, audit) |
 | Remote | public GitHub repository (since 2026-12-03); `main` and working branches only |
 | Deployment | None |
-| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, and CR-14 Stage 1 archive/restore implemented pending Gate 1 |
+| Product state | site shell, listings readable from the database, locked admin area, publish/unpublish, draft listing creation, database audit logging with a super-admin audit viewer, CR-13 Stage 2 listing editing approved, and CR-14 Stage 1 archive/restore with specific audit labels implemented pending Gate 1 |
 
 ## Status words and completion rule
 
@@ -424,17 +424,17 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 ### CR-14 Stage 1: Archive and restore listings
 - Phase / feature: Phase 4, listing management (archive and restore)
 - Status: Verified
-- What was implemented: Added archive and restore actions for non-sample listings, protected both operations with the loaded `updated_at` and status conditions in one database update, prevented publish/unpublish from changing archived listings, and added archived listing counts to the dashboard.
+- What was implemented: Added archive and restore actions for non-sample listings, protected both operations with the loaded `updated_at` and status conditions in one database update, prevented publish/unpublish from changing archived listings, added archived listing counts to the dashboard, and labelled audit entries "Archived Listing" and "Unarchived Listing" for those status transitions.
 - Files created: `src/lib/admin/listing-status.ts`, `tests/listing-status.spec.ts`.
-- Files modified: `src/app/admin/actions.ts`, `src/app/admin/(protected)/listings/page.tsx`, `src/app/admin/(protected)/page.tsx`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
+- Files modified: `src/app/admin/actions.ts`, `src/app/admin/(protected)/listings/page.tsx`, `src/app/admin/(protected)/page.tsx`, `src/app/admin/(protected)/audit/page.tsx`, `src/lib/admin/audit-log.ts`, `tests/audit-log.spec.ts`, `docs/change-requests/CR-14.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
 - Files deleted: none.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed the admin routes as dynamic (`ƒ`). `npm.cmd run test:e2e` passed 67 of 67 tests, including the archive/restore helper truth tables. `npm.cmd audit` found 0 vulnerabilities, `git diff --check` passed, and `npm.cmd run verify:db` reported ALL PASS with 9 checks both before and after the changes.
+- Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed the admin routes as dynamic (`ƒ`). The initial `npm.cmd run test:e2e` passed 67 of 67 tests. After adding the audit labels, the local targeted e2e command could not start because port 3000 was already in use; GitHub Actions run #52 passed lint, typecheck, build, 67 tests with 1 skipped, and the dependency audit. `npm.cmd audit` found 0 vulnerabilities locally, `git diff --check` passed, and `npm.cmd run verify:db` reported ALL PASS with 9 checks both before and after the changes.
 - Known issues: OI-43 records that the Manage listings list has no status filter or pagination. Ryan's Gate 1 browser checks remain.
 - Approval: Awaiting Ryan's Gate 1; this stage is not approved.
 - Recommended next: Stop until Ryan replies `APPROVED`; only then merge Stage 1 and begin CR-14 Stage 2.
-- Commits: Brief `4a6756a`; implementation and verification log `9e71358`.
+- Commits: Brief `4a6756a`; archive/restore implementation `9e71358`; archive audit labels `8a80acd`.
 
 ## Dependencies
 
