@@ -48,3 +48,12 @@ Read `PROJECT_PROGRESS.md` first. It records the current state, decisions, open 
 
 - Admin access is enforced three times and all three must stay: the proxy (`src/proxy.ts`), the checks in server code (`requireStaff` and `requireAdmin` in `src/lib/admin/auth.ts`, called by every admin page and action), and the database's row-level security. Never rely on only one of them, and never skip the server-side check because the proxy exists.
 - Never use a Supabase secret or `service_role` key in application code, never trust `getSession()` for authorization (use `getUser()` or `getClaims()`), and never create a browser-side Supabase client for the admin area.
+
+## Requirements tracker
+
+- `docs/REQUIREMENTS_TRACKER.md` tracks the 120-item directive.
+- Every new CR brief must end with `Directive items touched: #__ (list), with the test or check that proves each`.
+- At each CR gate, update the Status and Evidence columns only for items that CR touched.
+- Never mark an item `Verified Existing` without recording the check and its result.
+- Never add a third-party script, tracker or external service without an entry in `docs/DATA_INVENTORY.md`.
+- Keep archived CR briefs historical; do not retroactively edit them to add directive numbers.

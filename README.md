@@ -36,6 +36,8 @@ If Playwright reports missing browsers, follow the instruction it prints.
 - `src/lib/` helpers and site settings (including the navigation list)
 - `public/brand/` company logo assets
 - `tests/` Playwright tests
+- `docs/REQUIREMENTS_TRACKER.md` staged requirements and verification evidence
+- `docs/DATA_INVENTORY.md` external services and data inventory
 - `docs/change-requests/` archived briefs for past changes
 
 ## Working on this project

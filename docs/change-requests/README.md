@@ -19,4 +19,4 @@ When a brief and what actually happened differ, `PROJECT_PROGRESS.md` is the sou
 | `CR-13.md` | Stage 1 approved (2026-12-07); Stage 2 approved (2026-12-08). Added shared listing form fields and UUID validation, then listing editing for non-sample, non-archived rows. |
 | `CR-14.md` | Stages 1-2 approved (2026-12-09). Added archive, restore and super-admin permanent-delete flows, database policy migration file, and audit titles for removed listings. |
 
-New briefs are saved here as `CR-NN.md` before the agent runs them.
+New briefs are saved here as `CR-NN.md` before the agent runs them. Each new brief must end with `Directive items touched: #__ (list), with the test or check that proves each`, as described in `docs/REQUIREMENTS_TRACKER.md`. Existing briefs remain historical and are not retroactively changed.

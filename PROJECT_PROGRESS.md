@@ -9,9 +9,9 @@ This file records verified project work, decisions, approvals, open items, and t
 
 | Area | Current state |
 |---|---|
-| Branch | `feat/company-logo` (approved; fast-forward merge pending) |
-| Approved baseline | `main` includes CR-14 Stages 1-2, CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), and the minimatch audit fix; CR-14 fast-forward merged on 2026-12-09 |
-| Design foundations | Light colour tokens, Inter font, and company logo/app-icon update approved on `feat/company-logo` |
+| Branch | `docs/requirements-tracker-integration` (requirements workflow integration pending approval) |
+| Approved baseline | `main` includes CR-14 Stages 1-2, CR-13 Stages 1-2, CR-12b Stages 1-2, CR-12a (audit log), the minimatch audit fix, and the company logo update; logo fast-forward merged on 2026-12-09 |
+| Design foundations | Light colour tokens, Inter font, and company logo/app-icon update approved and merged |
 | Stack | Next.js `16.4.5`, React `19.3.0`, React DOM `19.3.0`, TypeScript `5.9.3`, Tailwind CSS `4.3.4` |
 | Validation tools | ESLint `9.39.5`, `eslint-config-next` `16.4.5`, Playwright `1.65.0` |
 | Node and npm | Node `v26.13.0`, npm `11.20.0`; policy: Node 26 (see `.nvmrc`) |
@@ -67,6 +67,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-14 Stage 1: Archive and restore listings | Approved | Approved by Ryan after Gate 1, 2026-12-09 |
 | CR-14 Stage 2: Permanently delete listings | Approved | Approved by Ryan after Gate 2, 2026-12-09; deletion reported working |
 | Company logo and brand palette | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step |
+| Requirements tracker workflow | Verified | Pending Ryan's review; not merged |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -435,7 +436,7 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed the admin routes as dynamic (`ƒ`). The initial `npm.cmd run test:e2e` passed 67 of 67 tests. After adding the audit labels, the local targeted e2e command could not start because port 3000 was already in use; GitHub Actions run #52 passed lint, typecheck, build, 67 tests with 1 skipped, and the dependency audit. `npm.cmd audit` found 0 vulnerabilities locally, `git diff --check` passed, and `npm.cmd run verify:db` reported ALL PASS with 9 checks both before and after the changes.
 - Known issues: OI-43 records that the Manage listings list has no status filter or pagination.
 - Approval: Approved by Ryan after Gate 1, 2026-12-09.
-- Recommended next: Stop before CR-14 Stage 2; wait for Ryan's direction before starting it.
+- Recommended next: CR-14 Stage 2 (completed and approved in the following entry).
 - Commits: Brief `4a6756a`; archive/restore implementation `9e71358`; archive audit labels `8a80acd`.
 
 ### CR-14 Stage 2: Permanently delete listings
@@ -450,8 +451,8 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Tests performed: On 2026-12-09, `npm.cmd run check` passed lint, typecheck and build; the route table showed `/admin/listings/[id]/delete` as dynamic (`ƒ`). `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed. `npm.cmd audit` found 0 vulnerabilities. `npm.cmd run verify:db` reported ALL PASS, including unchanged sample listings and plots. `git diff --check` passed.
 - Known issues: OI-44 to OI-47 remain open. Migration execution was not separately confirmed.
 - Approval: Approved by Ryan after Gate 2, 2026-12-09; Ryan reported deletion working.
-- Recommended next: Merge the approved company logo branch, then begin the requirements tracker on a separate branch.
-- Commits: Stage 2 implementation and verification `f035bec`; approval record to be recorded in the next commit.
+- Recommended next: Complete the requirements tracker workflow integration on `docs/requirements-tracker-integration`.
+- Commits: Stage 2 implementation and verification `f035bec`; approval recorded in `7fc994e`.
 
 ### Company logo and brand palette
 - Phase / feature: Replace the placeholder logo and align the site's brand colours with the supplied company logo.
@@ -465,7 +466,21 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Tests performed: `npm.cmd run check` passed lint, typecheck and build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities. The local homepage returned HTTP 200 and browser review confirmed the full logo renders in the home page and header.
 - Known limitation: Upscaling the supplied JPEG increases its pixel dimensions but does not restore detail absent from the source image.
 - Approval: Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step.
-- Recommended next: Fast-forward merge this branch, then integrate the requirements tracker on a separate branch.
+- Recommended next: Continue integrating the requirements tracker on its separate branch.
+- Commits: `d4b7e92`; fast-forward merged to and pushed on `main` on 2026-12-09.
+
+### Requirements tracker workflow integration
+- Phase / feature: Add the 120-item requirements tracker and connect it to future CR and service-inventory workflows.
+- Status: Verified.
+- What was implemented: The original 120-item tracker is being integrated on a branch from the updated `main`; items remain unverified unless evidence is recorded. The tracker rules are being added to `AGENTS.md`, future CR briefs are required to list directive items touched, and the current external-service inventory is being recorded.
+- Files created: `docs/REQUIREMENTS_TRACKER.md`, `docs/DATA_INVENTORY.md`.
+- Files modified: `AGENTS.md`, `README.md`, `docs/change-requests/README.md`, `PROJECT_PROGRESS.md`.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: `git diff --check` passed; all 120 numbered requirements are present in order. `npm.cmd run check` passed lint, typecheck and build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities.
+- Known issues: Requirements statuses remain at their supplied starting assumptions; the tracker is a staged audit plan, not completion of all 120 requirements. Applicable items still require evidence and, where needed, separate approved change requests.
+- Approval: Pending Ryan's review; no approval or merge recorded.
+- Recommended next: Complete documentation checks and present this branch at its approval gate.
 
 ## Dependencies
 
