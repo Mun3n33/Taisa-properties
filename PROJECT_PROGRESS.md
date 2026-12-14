@@ -68,6 +68,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-14 Stage 2: Permanently delete listings | Approved | Approved by Ryan after Gate 2, 2026-12-09; deletion reported working |
 | Company logo and brand palette | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step |
 | Requirements tracker workflow | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the fast-forward merge |
+| Forwarded admin login through VS Code Dev Tunnels | Approved | Ryan confirmed forwarded sign-in works on phone, 2026-12-14 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -482,6 +483,18 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Approval: Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the fast-forward merge.
 - Recommended next: Audit applicable requirements through scoped change requests, and update statuses only with recorded evidence.
 
+### Forwarded admin login through VS Code Dev Tunnels
+- Phase / feature: Fix Server Action origin rejection when testing the admin sign-in through a forwarded development tunnel.
+- Status: Approved.
+- What was implemented: Added a development-only Server Actions allowed origin for `localhost:3000` to support the forwarded sign-in workflow. Documented the port requirement and recorded VS Code Dev Tunnels in the external-service inventory.
+- Files modified: `next.config.ts`, `README.md`, `docs/DATA_INVENTORY.md`, `PROJECT_PROGRESS.md`.
+- Dependencies added: none.
+- Database changes: none.
+- Tests performed: On 2026-12-14, `npm.cmd run check` passed lint, typecheck and production build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities; `git diff --check` passed. Ryan confirmed forwarded sign-in works on his phone.
+- Known issues: The development origin is configured for port 3000; change the setting if the local dev server uses another port.
+- Approval: Approved by Ryan, 2026-12-14, after confirming sign-in through the tunnel on his phone.
+- Recommended next: Push the approved commit on `fix/dev-tunnel-sign-in`; merge only with Ryan's authorization.
+
 ## Dependencies
 
 | Package | Version | Purpose | Added by | Notes |
@@ -619,6 +632,7 @@ Reason: temporary security workaround, updated to 11.0.10 on 2026-12-06 after a 
 | OI-45 | Listing images and documents are not removed from Supabase Storage when a listing is deleted | Stored files could become orphaned after media uploads are introduced | Include file cleanup in the listing-delete flow when Storage assets exist | When listing media is added |
 | OI-46 | The plots foreign key uses `on delete cascade`, and the plot check and listing delete are separate operations | A plot added between the check and delete could be cascade-deleted | When plot management is built, decide whether to change the foreign key to restrict deleting developments with plots | Before plot management |
 | OI-47 | `npm.cmd run verify:db` expects six sample listings and 11 plots | Removing samples causes the sample verification (and likely database-mode browse tests) to fail | Update verification and browse tests when Ryan removes the sample data | When samples are removed |
+| OI-48 | Admin sign-in fails through a VS Code Dev Tunnel when its public origin differs from the internal host | Next.js rejected the sign-in Server Action | Resolved by the development-only Server Actions origin configuration; Ryan confirmed sign-in works on phone on 2026-12-14 | Resolved by forwarded admin login fix |
 
 ## Roadmap status
 

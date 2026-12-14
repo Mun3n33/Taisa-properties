@@ -72,3 +72,7 @@ select id, 'super_admin', 'Your name' from auth.users where email = 'you@example
 ```
 
 Sign-in needs the Supabase settings in `.env.local`. Without them, `/admin/login` explains that sign-in is not set up.
+
+### Forwarded local development
+
+The development server allows `localhost:3000` as an additional Server Action origin to support forwarded sign-in testing. Keep the local dev server on port 3000; this exception is only enabled during development.
