@@ -68,7 +68,7 @@ A feature is complete only when it is Approved. From CR-04 onward, a branch is m
 | CR-14 Stage 2: Permanently delete listings | Approved | Approved by Ryan after Gate 2, 2026-12-09; deletion reported working |
 | Company logo and brand palette | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the next requirements-tracker step |
 | Requirements tracker workflow | Approved | Approved by Ryan, 2026-12-09, with explicit `APPROVED` reply authorizing the fast-forward merge |
-| Forwarded admin login through VS Code Dev Tunnels | Approved | Ryan confirmed forwarded sign-in works on phone, 2026-12-14 |
+| Forwarded admin login through VS Code Dev Tunnels | Approved | Ryan confirmed forwarded sign-in works on phone and approved merge after CI run #63 passed, 2026-12-14 |
 
 Ryan may confirm any 'not recorded' row at any time; update the row and the date when he does.
 
@@ -490,10 +490,10 @@ Ryan may confirm any 'not recorded' row at any time; update the row and the date
 - Files modified: `next.config.ts`, `README.md`, `docs/DATA_INVENTORY.md`, `PROJECT_PROGRESS.md`.
 - Dependencies added: none.
 - Database changes: none.
-- Tests performed: On 2026-12-14, `npm.cmd run check` passed lint, typecheck and production build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities; `git diff --check` passed. Ryan confirmed forwarded sign-in works on his phone.
+- Tests performed: On 2026-12-14, `npm.cmd run check` passed lint, typecheck and production build; `npm.cmd run test:e2e` passed 71 tests with 0 skipped and 0 failed; `npm.cmd audit` found 0 vulnerabilities; `git diff --check` passed. GitHub Actions CI run #63 for commit `1d076b01450bd6a5c62247537fda9fa83a909b50` completed successfully. Ryan confirmed forwarded sign-in works on his phone.
 - Known issues: The development origin is configured for port 3000; change the setting if the local dev server uses another port.
-- Approval: Approved by Ryan, 2026-12-14, after confirming sign-in through the tunnel on his phone.
-- Recommended next: Push the approved commit on `fix/dev-tunnel-sign-in`; merge only with Ryan's authorization.
+- Approval: Approved by Ryan, 2026-12-14, after confirming sign-in through the tunnel on his phone and explicitly authorizing the fast-forward merge after CI passed.
+- Recommended next: Fast-forward merge into `main` and push the updated `main`.
 
 ## Dependencies
 
